@@ -21,7 +21,15 @@ window.KHTN = {
 
   /* type: "thi-nghiem" hoặc "tro-choi"
      file: đường dẫn tới file html trong thư mục sims/ */
-  sims: [
+  sims: [    {
+      id: "donbayxecutkit",
+      chuong: "Chuong 4",
+      bai: "Bài 19. Đòn bẩy và dứng dụng",
+      ten: "Đòn bẩy xe cut kit",
+      type: "thi-nghiem",
+      file: "sims/Donbayxecutkit.html",
+      mota: "Xác định điểm tựa và cánh tay đòn."
+    },
     /* VÍ DỤ (xoá dấu /* và */ để dùng):
     {
       id: "thang-ph",
