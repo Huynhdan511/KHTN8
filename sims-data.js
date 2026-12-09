@@ -1,10 +1,9 @@
 /* =====================================================
    DANH MỤC MÔ PHỎNG – KHTN 8
    Muốn thêm một mô phỏng mới:
-   1) Chép file .html vào thư mục  sims/
-   2) Thêm một dòng vào mảng "sims" bên dưới
+   1) Chép file .html vào thư mục sims/
+   2) Copy một khối { ... }, trong mảng sims bên dưới, dán nối tiếp và sửa lại
    Không cần sửa index.html.
-   (Các chương dưới đây theo SGK Kết nối tri thức; đổi tên nếu bạn dùng bộ sách khác.)
    ===================================================== */
 window.KHTN = {
   siteTitle: "Phòng thí nghiệm ảo KHTN 8",
@@ -19,27 +18,17 @@ window.KHTN = {
     { id: "c8", ten: "Chương VIII. Sinh vật và môi trường",     icon: "🌿", mau: "#20bf6b" }
   ],
 
-  /* type: "thi-nghiem" hoặc "tro-choi"
-     file: đường dẫn tới file html trong thư mục sims/ */
-  sims: [    {
+  sims: [
+    {
       id: "donbayxecutkit",
-      chuong: "Chuong 4",
-      bai: "Bài 19. Đòn bẩy và dứng dụng",
-      ten: "Đòn bẩy xe cut kit",
+      chuong: "c4",
+      bai: "Bài 19. Đòn bẩy và ứng dụng",
+      ten: "Đòn bẩy xe cút kít",
       type: "thi-nghiem",
       file: "sims/Donbayxecutkit.html",
       mota: "Xác định điểm tựa và cánh tay đòn."
     },
-    /* VÍ DỤ (xoá dấu /* và */ để dùng):
-    {
-      id: "thang-ph",
-      chuong: "c2",
-      bai: "Bài 8. Acid",
-      ten: "Thử độ pH bằng giấy quỳ",
-      type: "thi-nghiem",
-      file: "sims/thang-ph.html",
-      mota: "Nhúng giấy quỳ vào các dung dịch và quan sát màu."
-    },
-    */
+
+    /* ===== Thêm bài mới: copy khối trên, dán vào ĐÂY, rồi sửa lại ===== */
   ]
 };
