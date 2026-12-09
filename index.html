@@ -96,6 +96,29 @@
   const list = document.getElementById('list');
   const q = document.getElementById('q');
   let type = 'all';
+
+  /* ====== THỐNG KÊ TRUY CẬP (GoatCounter) ======
+     Điền tên bạn đã đăng ký ở goatcounter.com vào giữa hai dấu ngoặc kép.
+     Ví dụ đăng ký tên "khtn8" thì viết:  const GC_CODE = "khtn8";
+     Để trống "" thì không thống kê. */
+  const GC_CODE = "Huynhdan";
+
+  if (GC_CODE) {
+    const gs = document.createElement('script');
+    gs.async = true;
+    gs.dataset.goatcounter = 'https://' + GC_CODE + '.goatcounter.com/count';
+    gs.src = 'https://gc.zgo.at/count.js';
+    document.head.appendChild(gs);
+  }
+  // Ghi lại mỗi lần học sinh mở một bài
+  function dem(s){
+    try{
+      if(GC_CODE && window.goatcounter && window.goatcounter.count){
+        window.goatcounter.count({ path: 'bai/' + s.id, title: s.ten, event: true });
+      }
+    }catch(e){}
+  }
+
   const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 
   function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
@@ -141,6 +164,7 @@
     document.getElementById('vtitle').textContent = s.ten;
     document.getElementById('newtab').href = s.file;
     frame.src = s.file;
+    if(push) dem(s);
     viewer.classList.add('on');
     document.body.style.overflow='hidden';
     if(push) history.pushState({sim:s.id},'','#'+s.id);
