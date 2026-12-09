@@ -1,0 +1,14 @@
+{
+  "name": "Phòng thí nghiệm ảo KHTN 8",
+  "short_name": "KHTN 8",
+  "description": "Mô phỏng thí nghiệm và trò chơi tương tác ôn tập KHTN 8",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f6feb",
+  "theme_color": "#1f6feb",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

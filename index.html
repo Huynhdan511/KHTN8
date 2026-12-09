@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phòng thí nghiệm ảo KHTN 8</title>
+<meta name="description" content="Mô phỏng thí nghiệm và trò chơi tương tác ôn tập KHTN 8">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#667085; --line:#e4e8f0; --brand:#1f6feb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1420; --card:#182033; --text:#eef1f7; --muted:#9aa5bd; --line:#27324b; --brand:#5b9bff; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header{background:linear-gradient(135deg,#1f6feb,#7b4dff);color:#fff;padding:28px 16px 22px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  header .wrap{padding:0}
+  h1{margin:0 0 4px;font-size:clamp(22px,4vw,32px)}
+  header p{margin:0;opacity:.9}
+  .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+  .tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  input[type=search]{flex:1 1 240px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  main{padding:18px 0 60px}
+  details.chuong{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+  details.chuong>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px;border-left:6px solid var(--c)}
+  details.chuong>summary::-webkit-details-marker{display:none}
+  summary .ico{font-size:24px}
+  summary .count{margin-left:auto;font-weight:500;font-size:13px;color:var(--muted)}
+  summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+  details[open]>summary::after{transform:rotate(180deg)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:4px 16px 16px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg);cursor:pointer;text-align:left;color:inherit;font:inherit;transition:transform .15s,box-shadow .15s}
+  .card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);outline:none}
+  .badge{align-self:flex-start;font-size:12px;padding:2px 10px;border-radius:999px;color:#fff;font-weight:600}
+  .badge.thi-nghiem{background:#1f9d6b}.badge.tro-choi{background:#e0762a}
+  .card h3{margin:0;font-size:16px}
+  .card .bai{font-size:13px;color:var(--muted)}
+  .card p{margin:0;font-size:14px;color:var(--muted)}
+  .empty{padding:4px 16px 18px;color:var(--muted);font-size:14px}
+  /* trình xem mô phỏng */
+  #viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}
+  #viewer.on{display:flex}
+  #vbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+  #vbar button,#vbar a{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;text-decoration:none}
+  #vtitle{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #frame{flex:1;width:100%;border:0;background:#fff}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+  #install{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="title">🔬 Phòng thí nghiệm ảo KHTN 8</h1>
+    <p>Ôn tập qua mô phỏng thí nghiệm và trò chơi tương tác – không cần đăng nhập.</p>
+  </div>
+</header>
+
+<div class="tools">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Tìm thí nghiệm, trò chơi, bài học…" aria-label="Tìm kiếm">
+    <div class="chips" id="chips">
+      <button class="chip on" data-t="all">Tất cả</button>
+      <button class="chip" data-t="thi-nghiem">🧪 Thí nghiệm</button>
+      <button class="chip" data-t="tro-choi">🎮 Trò chơi</button>
+    </div>
+    <button class="chip" id="install">📲 Cài về máy</button>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+<footer>Dành cho học sinh lớp 8 · Mở được trên máy tính và điện thoại</footer>
+
+<div id="viewer" role="dialog" aria-modal="true">
+  <div id="vbar">
+    <button id="back">← Quay lại</button>
+    <span id="vtitle"></span>
+    <a id="newtab" target="_blank" rel="noopener">Mở toàn trang ↗</a>
+  </div>
+  <iframe id="frame" allow="fullscreen" title="Mô phỏng"></iframe>
+</div>
+
+<script src="sims-data.js"></script>
+<script>
+(function(){
+  const D = window.KHTN || {chapters:[], sims:[]};
+  if (D.siteTitle) { document.title = D.siteTitle; document.getElementById('title').textContent = "🔬 " + D.siteTitle; }
+  const list = document.getElementById('list');
+  const q = document.getElementById('q');
+  let type = 'all';
+  const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+
+  function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  function render(){
+    const kw = norm(q.value.trim());
+    list.textContent = '';
+    D.chapters.forEach(ch=>{
+      const all = D.sims.filter(s=>s.chuong===ch.id);
+      const shown = all.filter(s=>{
+        if(type!=='all' && s.type!==type) return false;
+        if(!kw) return true;
+        return norm([s.ten,s.bai,s.mota,ch.ten].join(' ')).includes(kw);
+      });
+      if((kw || type!=='all') && !shown.length) return;
+      const d = el('details','chuong'); d.style.setProperty('--c',ch.mau);
+      d.open = !!(shown.length) ;
+      const sm = el('summary');
+      sm.append(el('span','ico',ch.icon), el('span',null,ch.ten), el('span','count', all.length ? all.length+' bài' : ''));
+      d.append(sm);
+      if(!shown.length){ d.append(el('div','empty','Đang cập nhật…')); }
+      else{
+        const g = el('div','grid');
+        shown.forEach(s=>{
+          const c = el('button','card'); c.type='button';
+          c.append(el('span','badge '+s.type, s.type==='tro-choi'?'🎮 Trò chơi':'🧪 Thí nghiệm'));
+          c.append(el('h3',null,s.ten));
+          if(s.bai) c.append(el('div','bai',s.bai));
+          if(s.mota) c.append(el('p',null,s.mota));
+          c.onclick = ()=>openSim(s,true);
+          g.append(c);
+        });
+        d.append(g);
+      }
+      list.append(d);
+    });
+    if(!list.children.length) list.append(el('p','empty','Không tìm thấy kết quả phù hợp.'));
+  }
+
+  // trình xem
+  const viewer=document.getElementById('viewer'), frame=document.getElementById('frame');
+  function openSim(s,push){
+    document.getElementById('vtitle').textContent = s.ten;
+    document.getElementById('newtab').href = s.file;
+    frame.src = s.file;
+    viewer.classList.add('on');
+    document.body.style.overflow='hidden';
+    if(push) history.pushState({sim:s.id},'','#'+s.id);
+  }
+  function closeSim(){
+    viewer.classList.remove('on'); frame.src='about:blank'; document.body.style.overflow='';
+  }
+  document.getElementById('back').onclick = ()=>{ if(location.hash) history.back(); else closeSim(); };
+  window.addEventListener('popstate',()=>{
+    const id = location.hash.slice(1);
+    const s = D.sims.find(x=>x.id===id);
+    s ? openSim(s,false) : closeSim();
+  });
+
+  q.addEventListener('input',render);
+  document.getElementById('chips').addEventListener('click',e=>{
+    const b=e.target.closest('.chip'); if(!b) return;
+    document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); type=b.dataset.t; render();
+  });
+
+  render();
+  const first = D.sims.find(x=>x.id===location.hash.slice(1));
+  if(first) openSim(first,false);
+
+  // cài như ứng dụng + chạy offline
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+  let deferred;
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; const b=document.getElementById('install'); b.style.display='inline-block'; b.onclick=()=>{deferred.prompt();b.style.display='none';}; });
+})();
+</script>
+</body>
+</html>
