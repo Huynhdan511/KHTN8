@@ -1,0 +1,270 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Đòn bẩy 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+/* Bố cục: khung 3D lớn bên trái, bảng điều khiển và số đo bên phải; xếp dọc trên điện thoại */
+:root{--bg:#eef3f5;--panel:#fff;--fg:#14232c;--muted:#546873;--line:#cfdbe1;--scene:#dde8ec;--P:#c62828;--F:#1565c0;--N:#2e7d32;--R:#7b1fa2;--ok:#1d7a46;--on:#14232c;--onfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171b;--panel:#18232a;--fg:#e7eff3;--muted:#9db0ba;--line:#2e3f49;--scene:#1d2a32;--P:#ff7b72;--F:#6cb6ff;--N:#72d58a;--R:#d59bf0;--ok:#72d58a;--on:#e7eff3;--onfg:#10171b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171b;--panel:#18232a;--fg:#e7eff3;--muted:#9db0ba;--line:#2e3f49;--scene:#1d2a32;--P:#ff7b72;--F:#6cb6ff;--N:#72d58a;--R:#d59bf0;--ok:#72d58a;--on:#e7eff3;--onfg:#10171b;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Be Vietnam Pro",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.wrap{max-width:1200px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+header{grid-column:1/-1}h1{font-size:1.45rem;margin:0;font-weight:800}header p{margin:2px 0 0;color:var(--muted)}
+#stage{position:relative;height:600px;background:var(--scene);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab}
+#stage canvas{display:block}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:600;font-size:13px;background:var(--panel);padding:0 6px;border-radius:4px;border:1px solid var(--line)}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;color:var(--muted);font-size:13px}
+aside{display:grid;gap:12px;min-width:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+h2{font-size:.95rem;margin:0 0 8px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 14px "Be Vietnam Pro",system-ui,sans-serif;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--F);outline-offset:2px}
+#fin{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;width:110px;min-width:0;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+#ff .row{align-items:center}
+input[type=range]{width:100%;accent-color:var(--F)}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:3px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+#status{font-weight:600;margin:8px 0 0}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}#stage{height:440px}}
+</style>
+<div class="wrap">
+<header><h1>Thí nghiệm đòn bẩy 3D</h1><p>Chọn số quả nặng, rồi kéo đầu A để đưa thanh AB về vị trí nằm ngang.</p></header>
+<main style="min-width:0">
+ <div id="stage" aria-label="Mô hình 3D đòn bẩy"></div>
+ <div class="views"><button data-view="front">Nhìn chính diện</button><button data-view="angle">Nhìn nghiêng</button><button data-view="top">Nhìn từ trên</button><span>Kéo để xoay, cuộn hoặc chụm hai ngón để phóng to.</span></div>
+</main>
+<aside>
+ <section><h2>Trạng thái ban đầu</h2><div class="row"><button id="init" aria-pressed="false">Thanh cân bằng (chưa treo quả nặng, chưa móc lực kế)</button></div></section>
+ <section><h2>1. Treo quả nặng (0,5 N mỗi quả)</h2><div class="row" id="nW"><button data-n="0">Không treo</button><button data-n="1">1 quả</button><button data-n="2">2 quả</button><button data-n="3">3 quả</button></div></section>
+ <section><h2>2. Vị trí móc quả nặng, phía B (cách O)</h2><div class="row" id="wpos"><button data-d="1">5 cm</button><button data-d="2">10 cm</button><button data-d="3">15 cm</button><button data-d="4">20 cm</button><button data-d="5">25 cm</button><button data-d="6">30 cm (đầu B)</button></div></section>
+ <section><h2>3. Vị trí móc lực kế, phía A (cách O)</h2><div class="row" id="pos"><button data-d="0">Chưa móc</button><button data-d="2">10 cm</button><button data-d="3">15 cm</button><button data-d="4">20 cm</button><button data-d="5">25 cm</button><button data-d="6">30 cm (đầu A)</button></div></section>
+ <section><h2>4. Lực kéo F: <span id="fv" style="color:var(--F)"></span></h2>
+  <input type="range" id="F" min="0" max="5" step="0.005" value="0" aria-label="Lực kéo F, niutơn">
+  <div id="ff"><label for="fin">Nhập độ lớn lực kéo (0 đến 5 N)</label>
+   <div class="row" style="margin:4px 0 8px"><input id="fin" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 0,75"><span>N</span><button type="button" id="fgo">Kéo với lực này</button></div>
+   <p id="ferr" class="note" role="alert" style="color:var(--P);margin:0 0 8px" hidden></p></div>
+  <div class="row"><button id="bal">Kéo để cân bằng</button><button id="rel">Thả tay</button><button id="replay">Xem lại từ vị trí ngang</button></div>
+  <p id="status" aria-live="polite"></p></section>
+ <section><h2>Tốc độ quay</h2><div class="row" id="spd"><button data-k="0.9">Rất chậm</button><button data-k="1.5">Chậm</button><button data-k="3">Vừa</button></div></section>
+ <section><h2>So sánh tác dụng làm quay khi thả tay</h2><table id="cmp"></table><p class="note">Cùng vị trí móc, mômen càng lớn thì mô hình vẽ thanh nghiêng càng nhiều.</p></section>
+ <section><h2>Đổi hướng lực</h2><p id="dir" style="margin:0"></p></section>
+ <section><h2>Số đo (tính ở vị trí thanh nằm ngang)</h2><table>
+  <tr><td style="color:var(--P)">Lực do quả nặng P</td><td id="tP"></td></tr>
+  <tr><td>Cánh tay đòn của P (d₂)</td><td id="td2"></td></tr>
+  <tr><td style="color:var(--P)">Mômen M<sub>P</sub> = P·d₂</td><td id="tMP"></td></tr>
+  <tr><td style="color:var(--F)">Lực kéo F</td><td id="tF"></td></tr>
+  <tr><td>Cánh tay đòn của F (d₁)</td><td id="td1"></td></tr>
+  <tr><td style="color:var(--F)">Mômen M<sub>F</sub> = F·d₁</td><td id="tMF"></td></tr>
+  <tr><td style="color:var(--R)">Lực nâng phía OB: F′ = F·d₁/d₂</td><td id="tR"></td></tr>
+  <tr><td>F cần để cân bằng</td><td id="tNeed"></td></tr></table>
+  <p class="note" id="gain"></p></section>
+ <section><h2>Hiển thị</h2>
+  <label class="ck"><input type="checkbox" id="cM" checked>Chiều làm quay (mũi tên cong)</label>
+  <label class="ck"><input type="checkbox" id="cD" checked>Cánh tay đòn d₁, d₂</label>
+  <label class="ck"><input type="checkbox" id="cR" checked>Lực đòn bẩy tạo ra phía OB (F′)</label>
+  <label class="ck"><input type="checkbox" id="cN">Phản lực N của trục O</label>
+  <p class="note">Giả thiết: các lỗ cách nhau 5 cm, thanh tự cân bằng khi chưa treo vật, bỏ qua ma sát. Chiều dài mũi tên P, F, N tỉ lệ với độ lớn lực (cùng một tỉ lệ). F′ = F·d₁/d₂ là lực nâng mà đòn bẩy có thể tạo ra từ lực kéo F; mũi tên F′ dài hơn 3,1 N được vẽ rút ngắn. Góc nghiêng là quy ước để so sánh: 3° cho mỗi 0,05 N·m chênh lệch mômen, tối đa 27°. Với đòn bẩy lý tưởng, chỉ cần mômen lệch nhau là thanh quay đến khi bị chặn.</p></section>
+</aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), stage=$('#stage');
+if(!window.THREE){stage.textContent='Không tải được thư viện 3D. Hãy kiểm tra kết nối mạng rồi tải lại trang.';return}
+const T=THREE, V=(x,y,z=0)=>new T.Vector3(x,y,z);
+const W=0.5, HY=8, S=1.6 /* đơn vị cảnh cho mỗi niutơn */, DEG=Math.PI/180, MAX=27*DEG, PER=3*DEG /* góc cho mỗi N·khoảng */;
+let hooked=true,n=3,d1=6,d2=3,F=0,pullAnim=null,ang=0,vel=0,om=1.5,posB=3,posA=6;
+const tilt=diff=>Math.abs(diff)<.02?0:Math.max(-MAX,Math.min(MAX,diff*PER));
+let renderer;
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){stage.textContent='Trình duyệt này không hỗ trợ đồ họa 3D (WebGL).';return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(renderer.domElement);
+const scene=new T.Scene(), cam=new T.PerspectiveCamera(35,1,0.1,200);
+scene.add(new T.HemisphereLight(0xffffff,0x56656e,0.9));
+const sun=new T.DirectionalLight(0xffffff,0.55);sun.position.set(6,12,9);scene.add(sun);
+const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.15},o));
+const mesh=(g,m,p=scene)=>{const o=new T.Mesh(g,m);p.add(o);return o};
+const cyl=(r,h,m,p,rb=r)=>mesh(new T.CylinderGeometry(r,rb,h,24),m,p);
+const rod=(a,b,r,m,p=scene)=>{const d=b.clone().sub(a),o=cyl(r,d.length(),m,p);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1),d.normalize());return o};
+
+/* giá thí nghiệm */
+const dark=mat(0x2b333a,{metalness:.5}), steel=mat(0xb9c3ca,{metalness:.7,roughness:.3});
+[[-1.8,1.1],[1.8,1.1],[0,-2]].forEach(([x,z])=>{rod(V(0,.55,-.55),V(x,.18,z),.2,dark);cyl(.28,.36,dark).position.set(x,.18,z)});
+cyl(.4,.7,dark).position.set(0,.6,-.55);
+cyl(.13,HY-.4,steel).position.set(0,(HY-.4)/2+.4,-.55);
+const floor=mesh(new T.CircleGeometry(9,64),mat(0x8d9aa2,{transparent:true,opacity:.22}));floor.rotation.x=-Math.PI/2;
+/* trục quay O */
+rod(V(0,HY,-.75),V(0,HY,.65),.11,mat(0x0288d1,{metalness:.5}));
+const axis=new T.Line(new T.BufferGeometry().setFromPoints([V(0,HY,-3),V(0,HY,3)]),new T.LineDashedMaterial({color:0xe65100,dashSize:.25,gapSize:.15}));
+axis.computeLineDistances();scene.add(axis);
+rod(V(0,HY,.65),V(0,HY,3),.045,new T.MeshBasicMaterial({color:0xe65100}));
+
+/* thanh AB */
+const bar=new T.Group();bar.position.y=HY;scene.add(bar);
+mesh(new T.BoxGeometry(13,.38,.22),mat(0xf2c40f),bar);
+const holeM=mat(0x3a3a2a);
+for(let i=-6;i<=6;i++){const h=mesh(new T.CircleGeometry(.09,20),holeM,bar);h.position.set(i,0,.116)}
+mesh(new T.TorusGeometry(.2,.07,10,28),mat(0x0288d1),bar).position.z=.2;
+const world=i=>V(i*Math.cos(ang),HY+i*Math.sin(ang),0);
+
+/* đường ngang tham chiếu và cung góc quay */
+const ref=new T.Line(new T.BufferGeometry().setFromPoints([V(-7,HY,.2),V(7,HY,.2)]),new T.LineDashedMaterial({color:0x607d8b,dashSize:.2,gapSize:.15}));
+ref.computeLineDistances();scene.add(ref);
+const arcPts=Array.from({length:25},()=>V(0,0));
+const arc=new T.Line(new T.BufferGeometry().setFromPoints(arcPts),new T.LineBasicMaterial({color:0x7b1fa2}));arc.frustumCulled=false;scene.add(arc);
+/* quả nặng */
+const wG=new T.Group();scene.add(wG);const brass=mat(0x37606e,{metalness:.65,roughness:.35});
+const weights=[0,1,2].map(i=>{const g=new T.Group();g.position.y=-.75-i*.95;wG.add(g);
+ mesh(new T.TorusGeometry(.14,.035,8,20),steel,g).position.y=.23;
+ cyl(.34,.55,brass,g).position.y=-.18;cyl(.1,.2,brass,g).position.y=-.52;return g});
+const wStem=rod(V(0,0),V(0,-.45),.035,steel,wG);
+
+/* lực kế + tay kéo */
+const meter=new T.Group();scene.add(meter);
+rod(V(0,0),V(0,-.7),.035,steel,meter);
+cyl(.3,2.3,mat(0xffffff,{transparent:true,opacity:.35,depthWrite:false}),meter).position.y=-1.85;
+[-.68,-3.02].forEach(y=>cyl(.33,.14,mat(0xd28b3c),meter).position.y=y);
+for(let i=0;i<=10;i++)mesh(new T.BoxGeometry(i%2?.14:.24,.025,.02),dark,meter).position.set(.08,-.95-i*.18,.31);
+const pointer=mesh(new T.BoxGeometry(.5,.07,.08),mat(0xd32f2f),meter);pointer.position.z=.32;
+const pull=cyl(.04,1,steel,meter);
+const hand=new T.Group();meter.add(hand);const skin=mat(0xe3a77c,{metalness:0});
+mesh(new T.TorusGeometry(.18,.045,8,20),steel,hand);
+mesh(new T.SphereGeometry(.34,24,16),skin,hand).position.set(-.12,-.38,0);
+for(let i=0;i<4;i++)rod(V(-.2,-.17-i*.15,.17),V(.22,-.17-i*.15,.17),.075,skin,hand);
+rod(V(-.2,-.45,0),V(-1.5,-.95,.2),.23,skin,hand);
+
+/* mũi tên lực */
+const col={P:0xd32f2f,F:0x1976d2,N:0x2e7d32,R:0x8e24aa};
+function arrow(c){const g=new T.Group(),m=new T.MeshBasicMaterial({color:c});
+ const s=cyl(.1,1,m,g),h=mesh(new T.ConeGeometry(.28,.5,20),m,g);scene.add(g);
+ g.set=(o,len,up)=>{g.visible=len>.01;g.position.copy(o);g.rotation.z=up?0:Math.PI;
+  const hl=Math.min(.5,len);h.scale.y=hl/.5;h.position.y=len-hl/2;s.scale.y=Math.max(len-hl,.001);s.position.y=(len-hl)/2};
+ return g}
+const aP=arrow(col.P),aF=arrow(col.F),aN=arrow(col.N),aR=arrow(col.R);
+const dot=c=>mesh(new T.SphereGeometry(.13,16,12),new T.MeshBasicMaterial({color:c}));
+const pP=dot(col.P),pF=dot(col.F);
+/* mũi tên cong: tác dụng làm quay */
+function curl(c,a0,a1,r){const g=new T.Group(),m=new T.MeshBasicMaterial({color:c}),pts=[];
+ for(let i=0;i<=40;i++){const a=a0+(a1-a0)*i/40;pts.push(V(r*Math.cos(a),r*Math.sin(a)))}
+ mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),48,.055,10),m,g);
+ const tip=mesh(new T.ConeGeometry(.18,.42,18),m,g);tip.position.copy(pts[40]);
+ tip.quaternion.setFromUnitVectors(V(0,1),pts[40].clone().sub(pts[38]).normalize());
+ g.position.set(0,HY,.7);scene.add(g);return g}
+const rP=curl(col.P,2.0,.35,1.35)   /* cùng chiều kim đồng hồ */, rF=curl(col.F,1.15,2.8,1.8) /* ngược chiều */;
+/* cánh tay đòn */
+function dim(c){const g=new T.Group(),m=new T.MeshBasicMaterial({color:c});scene.add(g);
+ const l=cyl(.025,1,m,g);l.rotation.z=Math.PI/2;const e=[0,1].map(()=>mesh(new T.BoxGeometry(.05,.4,.05),m,g));
+ g.set=(x,y)=>{g.position.set(0,y,0);l.scale.y=Math.abs(x);l.position.x=x/2;e[0].position.x=0;e[1].position.x=x};return g}
+const m1=dim(col.F),m2=dim(col.P);
+
+/* nhãn */
+function label(t,c){const e=document.createElement('div');e.className='lb';e.textContent=t;if(c)e.style.color='var(--'+c+')';stage.appendChild(e);const o={e,p:V(0,0),on:true};labels.push(o);return o}
+const labels=[];
+const lA=label('A'),lB=label('B'),lO=label('O'),lAx=label('Trục quay'),lP=label('','P'),lF=label('','F'),lN=label('','N'),
+ lMP=label('Mômen của P','P'),lMF=label('Mômen của F','F'),lAng=label(''),lR=label('','R'),l1=label('','F'),l2=label('','P');
+
+/* camera */
+const view={th:0,ph:1.45,r:25},views={front:[0,1.55,25],angle:[.65,1.25,26],top:[0,.25,29]};
+function setView(k){[view.th,view.ph,view.r]=views[k]}setView('angle');view.th=.42;view.ph=1.36;view.r=25;
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+const ptr=new Map();let pinch=0;
+stage.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId);pinch=0};
+stage.onpointerup=stage.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
+const zoom=k=>view.r=Math.max(12,Math.min(50,view.r*k));
+stage.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;
+ if(ptr.size===1){view.th-=(e.clientX-p[0])*.007;view.ph=Math.max(.15,Math.min(1.65,view.ph-(e.clientY-p[1])*.007))}
+ ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d}};
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+let w=1,h=1;new ResizeObserver(()=>{w=stage.clientWidth;h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(stage);
+
+/* điều khiển và số đo */
+const fmt=(x,k=2)=>x.toFixed(k).replace(/\.?0+$/,'').replace('.',',')||'0';
+const need=()=>n*W*d2/d1;
+const press=(sel,v,key)=>document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset[key]===v));
+function ui(){
+ const P=n*W,nd=need(),diff=F*d1-P*d2,eq=Math.abs(diff)<.02;
+ press('#nW',n,'n');press('#wpos',d2,'d');press('#pos',hooked?d1:0,'d');$('#init').setAttribute('aria-pressed',n===0&&!hooked);press('#spd',om,'k');
+ $('#F').value=F;$('#fv').textContent=$('#tF').textContent=fmt(F)+' N';
+ $('#tP').textContent=fmt(P)+' N';$('#td2').textContent=n?d2*5+' cm':'chưa treo';$('#tMP').textContent=fmt(P*d2*.05,4)+' N·m';
+ $('#td1').textContent=hooked?d1*5+' cm':'chưa móc';$('#tMF').textContent=fmt(F*d1*.05,4)+' N·m';$('#tNeed').textContent=fmt(nd)+' N';
+ $('#tR').textContent=n&&hooked?fmt(F*d1/d2)+' N ↑':'—';
+ const s=$('#status');s.style.color=eq?'var(--ok)':diff<0?'var(--P)':'var(--F)';
+ s.textContent=!P&&!F?'Thanh cân bằng nằm ngang: không có lực nào làm thanh quay.':eq?'Cân bằng: mômen của F bằng mômen của P, thanh nằm ngang.':diff<0?'Mômen của F nhỏ hơn mômen của P: đầu B đi xuống.':'Mômen của F lớn hơn mômen của P: đầu A đi xuống, quả nặng được nâng lên.';
+ $('#gain').textContent=!n||!hooked?'':d1>d2?'d₁ > d₂ nên F cân bằng < P: được lợi về lực.':d1<d2?'d₁ < d₂ nên F cân bằng > P: thiệt về lực.':'d₁ = d₂ nên F cân bằng = P: chỉ đổi hướng lực.';
+ const R=F*d1/d2;
+ $('#dir').innerHTML=n&&hooked&&F>0?`Kéo <b style="color:var(--F)">F = ${fmt(F)} N hướng xuống</b> ở phía OA, đòn bẩy tạo ra <b style="color:var(--R)">F′ = ${fmt(R)} N hướng lên</b> tại chỗ treo quả nặng phía OB. ${eq?'F′ bằng P.':R<P?'F′ nhỏ hơn P.':'F′ lớn hơn P.'}`:'Treo quả nặng và kéo lực kế để thấy lực đổi hướng.';
+ $('#cmp').innerHTML=[1,2,3].map(k=>{const m=k*W*d2,st=k===n?' style="font-weight:800;color:var(--P)"':'';
+  return `<tr${st}><td>${k===n?'▶ ':''}${k} quả: ${fmt(m*.05,4)} N·m</td><td>nghiêng ${fmt(tilt(m)/DEG,1)}°</td></tr>`}).join('');
+}
+const stopPull=()=>pullAnim=null;
+const pick=(sel,fn)=>document.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{fn(b.dataset);ui()});
+pick('#nW',v=>{stopPull();n=+v.n});pick('#wpos',v=>{stopPull();d2=+v.d});pick('#pos',v=>{stopPull();hooked=+v.d>0;if(hooked)d1=+v.d;else F=0});pick('#spd',v=>om=+v.k);
+$('#F').oninput=e=>{stopPull();hooked=true;F=+e.target.value;ui()};
+/* lực tăng, giảm từ từ theo đường cong êm */
+const pullTo=g=>{if(g>0)hooked=true;pullAnim={from:F,to:g,t:0};ui()};
+$('#bal').onclick=()=>pullTo(need());$('#rel').onclick=()=>pullTo(0);
+$('#init').onclick=()=>{setView('front');stopPull();n=0;F=0;hooked=false;$('#fin').value='';$('#ferr').hidden=true;ui()};
+const applyF=()=>{
+ const t=$('#fin').value.trim().replace(',','.').replace(/\s*n$/i,''),v=Number(t),ok=t!==''&&v>=0&&v<=5;
+ $('#ferr').hidden=ok;$('#ferr').textContent=ok?'':'Hãy nhập một số từ 0 đến 5, ví dụ 0,75.';
+ if(ok)pullTo(v)};
+$('#fgo').onclick=applyF;
+$('#fin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyF()}};
+$('#replay').onclick=()=>{stopPull();F=0;ang=0;vel=0;ui()};
+ui();
+
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ if(pullAnim){const q=pullAnim;q.t=Math.min(1,q.t+dt*om/6);F=q.from+(q.to-q.from)*q.t*q.t*(3-2*q.t);if(q.t===1)pullAnim=null;ui()}
+ const P=n*W,diff=F*d1-P*d2,goal=tilt(diff); /* góc dương: đầu A đi xuống, B đi lên */
+ /* dao động tắt dần tới hạn: quay êm, không giật, không vọt quá */
+ const acc=om*om*(goal-ang)-2*om*vel;vel+=acc*dt;ang+=vel*dt;
+ bar.rotation.z=ang;
+ /* quả nặng và lực kế trượt êm sang lỗ mới */
+ const k=1-Math.exp(-dt*5);posB+=(d2-posB)*k;posA+=(d1-posA)*k;
+ const a=world(-posA),b=world(posB);
+ meter.position.set(a.x,a.y,.35);wG.position.set(b.x,b.y,.35);
+ weights.forEach((g,i)=>g.visible=i<n);wG.visible=n>0;meter.visible=hooked;
+ const ext=F/5*1.8;pointer.position.y=-.95-ext;
+ pull.scale.y=.75+ext*.2;pull.position.y=-3.05-pull.scale.y/2;hand.position.y=-3.15-pull.scale.y;hand.visible=F>0;
+ /* mũi tên đặt trước vật, gốc tại điểm đặt lực */
+ const oP=V(b.x,b.y,.95),oF=V(a.x,a.y,.95);
+ aP.set(oP,P*S,false);aF.set(oF,F*S,false);pP.position.copy(oP);pF.position.copy(oF);pF.visible=F>0;pP.visible=n>0;
+ /* F′ vẽ lệch ra trước một chút để không đè lên mũi tên P; dài quá 5 đơn vị thì rút ngắn */
+ const R=F*d1/d2,showR=$('#cR').checked&&n>0&&hooked&&F>0,lenR=Math.min(R*S,5),oR=V(b.x+.3,b.y,1.05);
+ aR.set(oR,lenR,true);aR.visible=showR&&lenR>.01;
+ const showN=$('#cN').checked;aN.set(V(0,HY,.95),(P+F)*S,true);aN.visible=showN;
+ const sm=$('#cM').checked,sd=$('#cD').checked;rP.visible=sm&&n>0;rF.visible=sm&&F>0;m1.visible=sd&&hooked;m2.visible=sd&&n>0;
+ m1.set(a.x,HY+1.15+Math.max(0,a.y-HY));m2.set(b.x,HY+.75+Math.max(0,b.y-HY));
+ /* cung góc quay ở phía đầu B */
+ arcPts.forEach((v,i)=>{const t=ang*i/24;v.set(5.5*Math.cos(t),HY+5.5*Math.sin(t),.25)});arc.geometry.setFromPoints(arcPts);
+ const put=(l,x,y,z=0,on=true,t)=>{l.p.set(x,y,z);l.on=on;if(t!==undefined&&l.e.textContent!==t)l.e.textContent=t};
+ const eA=world(-6.8),eB=world(6.8);
+ const wide=w>560;put(lA,eA.x,eA.y);put(lB,eB.x,eB.y);put(lO,-.45,HY-.55,.3);put(lAx,0,HY-.45,3);
+ put(lP,oP.x+.9,oP.y-P*S,.95,n>0,'P = '+fmt(P)+' N');
+ put(lF,oF.x+.9,oF.y-Math.max(F*S,.5),.95,F>0,'F = '+fmt(F)+' N');
+ put(lR,oR.x+1.1,oR.y+Math.max(lenR,.5)+.2,1.05,showR,'F′ = '+fmt(R)+' N'+(R*S>5?' (vẽ rút ngắn)':''));
+ put(lN,0,HY+(P+F)*S+.3,.95,showN,'N = '+fmt(P+F)+' N');
+ put(lMP,2,HY+1.9,.7,sm&&wide&&n>0);put(lMF,-2.3,HY+2.4,.7,sm&&F>0&&wide);
+ put(l1,a.x*.7,m1.position.y+.35,0,sd&&hooked,'d₁ = '+fmt(posA*Math.cos(ang)*5,1)+' cm');put(l2,Math.max(b.x,0)+1.6,m2.position.y,0,sd&&n>0,'d₂ = '+fmt(posB*Math.cos(ang)*5,1)+' cm');
+ const deg=Math.abs(ang)/DEG;put(lAng,7.6*Math.cos(ang/2),HY+7.6*Math.sin(ang/2),.25,deg>.5,'α = '+fmt(deg,1)+'°');
+ /* lùi camera trên màn hình hẹp để thấy trọn thanh */
+ const r=view.r*Math.max(1,1.05/cam.aspect),c=V(0,5.6,0);
+ cam.position.set(r*Math.sin(view.ph)*Math.sin(view.th),c.y+r*Math.cos(view.ph),r*Math.sin(view.ph)*Math.cos(view.th));cam.lookAt(c);
+ renderer.render(scene,cam);
+ for(const l of labels){const q=l.p.clone().project(cam);l.e.style.display=l.on&&q.z<1?'':'none';
+  l.e.style.transform=`translate(${(q.x+1)/2*w}px,${(1-q.y)/2*h}px) translate(-50%,-50%)`}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
