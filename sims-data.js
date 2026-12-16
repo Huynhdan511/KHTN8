@@ -10,6 +10,7 @@ window.KHTN = {
   chapters: [
     { id: "c3", ten: "Chương III. Khối lượng riêng và áp suất", icon: "⚖️", mau: "#29a8ab" },
     { id: "c4", ten: "Chương IV. Tác dụng làm quay của lực",    icon: "🔧", mau: "#4b7bec" },
+     { id: "ONTAP", ten: "Ôn tập Học kì 1",    icon: "⚡", mau: "#4b7bec" },
     { id: "c5", ten: "Chương V. Điện",                          icon: "⚡", mau: "#8854d0" },
     { id: "c6", ten: "Chương VI. Nhiệt",                        icon: "🌡️", mau: "#eb3b5a" },
   ],
