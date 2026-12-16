@@ -55,6 +55,11 @@
   .card .bai{font-size:13px;color:var(--muted)}
   .card p{margin:0;font-size:14px;color:var(--muted)}
   .empty{padding:4px 16px 18px;color:var(--muted);font-size:14px}
+  .bai-sec{padding:2px 16px 6px}
+  .bai-title{margin:14px 0 2px;font-size:15px;font-weight:700}
+  .bai-sec .grid{padding:6px 0 8px}
+  .bai-empty{padding:3px 16px;color:var(--muted);font-size:13px}
+  .bai-empty:last-child{padding-bottom:14px}
 
   /* trình xem mô phỏng */
   #viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}
@@ -194,6 +199,7 @@
   <iframe id="frame" allow="fullscreen" title="Mô phỏng"></iframe>
 </div>
 
+<script src="config.js"></script>
 <script src="sims-data.js"></script>
 <script>
 (function(){
@@ -203,16 +209,11 @@
   const q = document.getElementById('q');
   let type = 'all';
 
-  /* ====== CẤU HÌNH (điền vào giữa hai dấu ngoặc kép) ======
-
-     GC_CODE: tên đã đăng ký ở goatcounter.com để thống kê truy cập.
-              Ví dụ:  const GC_CODE = "khtn8";   Để trống "" thì không thống kê.
-
-     RATING_URL: đường dẫn "Web app URL" của Google Apps Script để nhận phiếu đánh giá.
-              Dạng:  https://script.google.com/macros/s/xxxxxxxx/exec
-              Để trống "" thì chưa gửi được đánh giá. */
-  const GC_CODE = "";
-  const RATING_URL = "https://script.google.com/macros/s/AKfycbxIVWWKksPcPFxiJjBwXPQUOpEUlf14RSknBIWBG8Irg2ic78KNXlr1_qPI7Wj3Q16qxw/exec";
+  /* Cấu hình nằm trong file config.js (mã GoatCounter, đường dẫn nhận đánh giá).
+     Không cần sửa ở đây. */
+  const CFG = window.KHTN_CONFIG || {};
+  const GC_CODE = CFG.gcCode || "";
+  const RATING_URL = CFG.ratingUrl || "";
 
   if (GC_CODE) {
     const gs = document.createElement('script');
@@ -234,6 +235,20 @@
   function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
   /* ---------- danh sách bài ---------- */
+  function makeGrid(arr){
+    const g = el('div','grid');
+    arr.forEach(s=>{
+      const c = el('button','card'); c.type='button';
+      c.append(el('span','badge '+s.type, s.type==='tro-choi'?'🎮 Trò chơi':'🧪 Thí nghiệm'));
+      c.append(el('h3',null,s.ten));
+      if(s.bai) c.append(el('div','bai',s.bai));
+      if(s.mota) c.append(el('p',null,s.mota));
+      c.onclick = ()=>openSim(s,true);
+      g.append(c);
+    });
+    return g;
+  }
+
   function render(){
     const kw = norm(q.value.trim());
     list.textContent = '';
@@ -248,21 +263,29 @@
       const d = el('details','chuong'); d.style.setProperty('--c',ch.mau);
       d.open = !!(shown.length);
       const sm = el('summary');
-      sm.append(el('span','ico',ch.icon), el('span',null,ch.ten), el('span','count', all.length ? all.length+' bài' : ''));
+      sm.append(el('span','ico',ch.icon), el('span',null,ch.ten), el('span','count', all.length ? all.length+' mô phỏng' : ''));
       d.append(sm);
+      const lessons = ch.bai || [];
       if(!shown.length){ d.append(el('div','empty','Đang cập nhật…')); }
+      else if(!lessons.length){ const w = el('div','bai-sec'); w.append(makeGrid(shown)); d.append(w); }
       else{
-        const g = el('div','grid');
-        shown.forEach(s=>{
-          const c = el('button','card'); c.type='button';
-          c.append(el('span','badge '+s.type, s.type==='tro-choi'?'🎮 Trò chơi':'🧪 Thí nghiệm'));
-          c.append(el('h3',null,s.ten));
-          if(s.bai) c.append(el('div','bai',s.bai));
-          if(s.mota) c.append(el('p',null,s.mota));
-          c.onclick = ()=>openSim(s,true);
-          g.append(c);
+        const ids = new Set(lessons.map(b=>b.id));
+        lessons.forEach(b=>{
+          const ls = shown.filter(s=>s.baiId===b.id);
+          if(!ls.length){
+            if(!kw && type==='all') d.append(el('div','bai-empty','▫ '+b.ten+' · đang cập nhật'));
+            return;
+          }
+          const sec = el('div','bai-sec');
+          sec.append(el('h4','bai-title',b.ten), makeGrid(ls));
+          d.append(sec);
         });
-        d.append(g);
+        const other = shown.filter(s=>!ids.has(s.baiId));
+        if(other.length){
+          const sec = el('div','bai-sec');
+          sec.append(el('h4','bai-title','Nội dung khác'), makeGrid(other));
+          d.append(sec);
+        }
       }
       list.append(d);
     });
