@@ -8,14 +8,10 @@
 window.KHTN = {
   siteTitle: "Phòng thí nghiệm ảo KHTN 8",
   chapters: [
-    { id: "c1", ten: "Chương I. Phản ứng hoá học",              icon: "⚗️", mau: "#e4572e" },
-    { id: "c2", ten: "Chương II. Một số hợp chất thông dụng",   icon: "🧪", mau: "#f3a712" },
     { id: "c3", ten: "Chương III. Khối lượng riêng và áp suất", icon: "⚖️", mau: "#29a8ab" },
     { id: "c4", ten: "Chương IV. Tác dụng làm quay của lực",    icon: "🔧", mau: "#4b7bec" },
     { id: "c5", ten: "Chương V. Điện",                          icon: "⚡", mau: "#8854d0" },
     { id: "c6", ten: "Chương VI. Nhiệt",                        icon: "🌡️", mau: "#eb3b5a" },
-    { id: "c7", ten: "Chương VII. Sinh học cơ thể người",       icon: "🫀", mau: "#fa8231" },
-    { id: "c8", ten: "Chương VIII. Sinh vật và môi trường",     icon: "🌿", mau: "#20bf6b" }
   ],
 
   sims: [
@@ -28,7 +24,15 @@ window.KHTN = {
       file: "sims/Donbayxecutkit.html",
       mota: "Xác định điểm tựa và cánh tay đòn."
     },
-
+sims: [
+    {
+      id: "Thinghiemdonbay",
+      chuong: "c4",
+      bai: "Bài 19. Đòn bẩy và ứng dụng",
+      ten: "Thí nghiệm: Tác dụng của đòn bẩy",
+      type: "thi-nghiem",
+      file: "sims/Đòn bẩy 3D.html",
+      mota: "Xác định cấu tạo và tác dụng của đòn bẩy."
     /* ===== Thêm bài mới: copy khối trên, dán vào ĐÂY, rồi sửa lại ===== */
   ]
 };
