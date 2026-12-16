@@ -34,4 +34,13 @@ sims: [
       type: "thi-nghiem",
       file: "sims/Đòn bẩy 3D.html",
       mota: "Xác định cấu tạo và tác dụng của đòn bẩy."
-   };
+  {
+      id: "Chinhphuckhobau",
+      chuong: "ONTAP",
+      bai: "Ôn tập học kì 1",
+      ten: "Chinh phục kho báu",
+      type: "thi-nghiem",
+      file: "sims/Chinhphuckhobau_HK1.html",
+      mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1"
+    },
+    };
