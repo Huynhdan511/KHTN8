@@ -53,7 +53,7 @@ window.KHTN = {
       baiId: "b19",
       ten: "Đòn bẩy xe cút kít",
       type: "thi-nghiem",
-      file: "sims/Donbayxecutkit.html",
+      file: "sims/c4-quay-cua-luc/b19-don-bay-va-ung-dung/Donbayxecutkit.html",
       mota: "Xác định điểm tựa và cánh tay đòn."
     },
     {
@@ -62,7 +62,7 @@ window.KHTN = {
       baiId: "b19",
       ten: "Thí nghiệm: Tác dụng của đòn bẩy",
       type: "thi-nghiem",
-      file: "sims/Thuchanhdonbay3D.html",
+      file: "sims/c4-quay-cua-luc/b19-don-bay-va-ung-dung/Thuchanhdonbay3D.html",
       mota: "Xác định cấu tạo và tác dụng của đòn bẩy."
     },
     {
@@ -70,7 +70,7 @@ window.KHTN = {
       chuong: "ontap",
       ten: "Chinh phục kho báu",
       type: "tro-choi",
-      file: "sims/Chinhphuckhobau_HK1.html",
+      file: "sims/ontap/Chinhphuckhobau_HK1.html",
       mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
     }
   ]
