@@ -25,14 +25,13 @@ window.KHTN = {
       file: "sims/Donbayxecutkit.html",
       mota: "Xác định điểm tựa và cánh tay đòn."
     },
-sims: [
     {
       id: "Thinghiemdonbay",
       chuong: "c4",
       bai: "Bài 19. Đòn bẩy và ứng dụng",
       ten: "Thí nghiệm: Tác dụng của đòn bẩy",
       type: "thi-nghiem",
-      file: "sims/Đòn bẩy 3D.html",
+      file: "sims/Thuchanhdonbay3D.html",
       mota: "Xác định cấu tạo và tác dụng của đòn bẩy."
   {
       id: "Chinhphuckhobau",
