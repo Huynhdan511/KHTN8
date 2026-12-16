@@ -10,19 +10,29 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#667085; --line:#e4e8f0; --brand:#1f6feb;
+    --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#667085; --line:#e4e8f0; --brand:#1f6feb; --bad:#d92d20; --ok:#1f9d6b;
+    --navh:48px;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f1420; --card:#182033; --text:#eef1f7; --muted:#9aa5bd; --line:#27324b; --brand:#5b9bff; }
+    :root{ --bg:#0f1420; --card:#182033; --text:#eef1f7; --muted:#9aa5bd; --line:#27324b; --brand:#5b9bff; --bad:#ff7b72; --ok:#3ddc97; }
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
   header{background:linear-gradient(135deg,#1f6feb,#7b4dff);color:#fff;padding:28px 16px 22px}
   .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
   header .wrap{padding:0}
   h1{margin:0 0 4px;font-size:clamp(22px,4vw,32px)}
   header p{margin:0;opacity:.9}
-  .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+
+  /* thanh điều hướng */
+  nav.nav{position:sticky;top:0;z-index:7;background:var(--card);border-bottom:1px solid var(--line)}
+  nav.nav .wrap{display:flex;gap:4px;height:var(--navh);align-items:stretch}
+  nav.nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:0 16px;cursor:pointer;border-bottom:3px solid transparent}
+  nav.nav button:hover{color:var(--text)}
+  nav.nav button.on{color:var(--brand);border-bottom-color:var(--brand)}
+
+  .tools{position:sticky;top:var(--navh);z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
   .tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   input[type=search]{flex:1 1 240px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -45,6 +55,7 @@
   .card .bai{font-size:13px;color:var(--muted)}
   .card p{margin:0;font-size:14px;color:var(--muted)}
   .empty{padding:4px 16px 18px;color:var(--muted);font-size:14px}
+
   /* trình xem mô phỏng */
   #viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}
   #viewer.on{display:flex}
@@ -54,6 +65,34 @@
   #frame{flex:1;width:100%;border:0;background:#fff}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   #install{display:none}
+
+  /* trang đánh giá */
+  #page-rate{padding:22px 0 60px}
+  .panel{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+  .panel h2{margin:0 0 6px;font-size:22px}
+  .panel .sub{margin:0 0 18px;color:var(--muted);font-size:15px}
+  fieldset{border:0;padding:0;margin:0 0 20px}
+  legend{font-weight:700;margin-bottom:8px;padding:0}
+  .req{color:var(--bad)}
+  fieldset.err legend{color:var(--bad)}
+  .opts{display:flex;gap:10px;flex-wrap:wrap}
+  .opt{position:relative}
+  .opt input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%;height:100%}
+  .opt span{display:block;padding:10px 18px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600}
+  .opt input:checked + span{border-color:var(--brand);background:var(--brand);color:#fff}
+  .opt input:focus-visible + span{outline:3px solid var(--brand);outline-offset:2px}
+  fieldset.err .opt span{border-color:var(--bad)}
+  textarea{width:100%;min-height:120px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;resize:vertical}
+  .count-c{font-size:12px;color:var(--muted);text-align:right}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .btn{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;padding:12px 26px;border-radius:12px;cursor:pointer}
+  .btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .msg{margin:12px 0 0;font-size:14px;min-height:1.2em}
+  .msg.bad{color:var(--bad)}
+  .thanks{text-align:center;padding:20px 0}
+  .thanks .big{font-size:56px}
+  .thanks .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 </style>
 </head>
 <body>
@@ -64,19 +103,86 @@
   </div>
 </header>
 
-<div class="tools">
+<nav class="nav" id="nav" aria-label="Điều hướng chính">
   <div class="wrap">
-    <input id="q" type="search" placeholder="Tìm thí nghiệm, trò chơi, bài học…" aria-label="Tìm kiếm">
-    <div class="chips" id="chips">
-      <button class="chip on" data-t="all">Tất cả</button>
-      <button class="chip" data-t="thi-nghiem">🧪 Thí nghiệm</button>
-      <button class="chip" data-t="tro-choi">🎮 Trò chơi</button>
-    </div>
-    <button class="chip" id="install">📲 Cài về máy</button>
+    <button type="button" data-page="home" class="on">🏠 Trang chủ</button>
+    <button type="button" data-page="rate">⭐ Đánh giá sản phẩm</button>
   </div>
-</div>
+</nav>
 
-<main class="wrap" id="list"></main>
+<!-- ===== TRANG CHỦ ===== -->
+<section id="page-home">
+  <div class="tools">
+    <div class="wrap">
+      <input id="q" type="search" placeholder="Tìm thí nghiệm, trò chơi, bài học…" aria-label="Tìm kiếm">
+      <div class="chips" id="chips">
+        <button class="chip on" data-t="all">Tất cả</button>
+        <button class="chip" data-t="thi-nghiem">🧪 Thí nghiệm</button>
+        <button class="chip" data-t="tro-choi">🎮 Trò chơi</button>
+      </div>
+      <button class="chip" id="install">📲 Cài về máy</button>
+    </div>
+  </div>
+  <main class="wrap" id="list"></main>
+</section>
+
+<!-- ===== TRANG ĐÁNH GIÁ ===== -->
+<section id="page-rate" hidden>
+  <div class="wrap">
+    <div class="panel">
+      <h2>⭐ Đánh giá sản phẩm</h2>
+      <p class="sub">Bạn vừa trải nghiệm “Phòng thí nghiệm ảo KHTN 8”. Ý kiến của bạn giúp thầy cô hoàn thiện sản phẩm. Phiếu này <b>ẩn danh</b>, không cần ghi tên.</p>
+
+      <form id="rateForm" novalidate>
+        <fieldset data-q="hailong" data-no="1">
+          <legend>1. Mức độ hài lòng của bạn về sản phẩm <span class="req">*</span></legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="hailong" value="Hài lòng"><span>😊 Hài lòng</span></label>
+            <label class="opt"><input type="radio" name="hailong" value="Không hài lòng"><span>😞 Không hài lòng</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-q="tuhoc" data-no="2">
+          <legend>2. Sản phẩm có mang lại lợi ích cho việc tự học ở nhà không? <span class="req">*</span></legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="tuhoc" value="Có"><span>👍 Có</span></label>
+            <label class="opt"><input type="radio" name="tuhoc" value="Không"><span>👎 Không</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-q="thuantien" data-no="3">
+          <legend>3. Quá trình truy cập, thao tác có thuận tiện không? <span class="req">*</span></legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="thuantien" value="Thuận tiện"><span>✅ Thuận tiện</span></label>
+            <label class="opt"><input type="radio" name="thuantien" value="Chưa thuận tiện"><span>⚠️ Chưa thuận tiện</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><label for="gopy">4. Ý kiến đóng góp khác hoặc nội dung cần cải thiện</label></legend>
+          <textarea id="gopy" name="gopy" maxlength="1000" placeholder="Ví dụ: bài nào khó thao tác, muốn có thêm thí nghiệm nào, lỗi bạn gặp phải…"></textarea>
+          <div class="count-c"><span id="cc">0</span>/1000</div>
+        </fieldset>
+
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <button class="btn" type="submit">Gửi đánh giá</button>
+        <p class="msg" id="rateMsg" role="status"></p>
+      </form>
+
+      <div class="thanks" id="rateThanks" hidden>
+        <div class="big">🎉</div>
+        <h2>Cảm ơn bạn đã đánh giá!</h2>
+        <p class="sub">Ý kiến của bạn đã được ghi nhận.</p>
+        <div class="row">
+          <button class="btn" id="goHome" type="button">Về trang chủ</button>
+          <button class="btn ghost" id="again" type="button">Gửi phiếu khác</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>Dành cho học sinh lớp 8 · Mở được trên máy tính và điện thoại</footer>
 
 <div id="viewer" role="dialog" aria-modal="true">
@@ -97,11 +203,16 @@
   const q = document.getElementById('q');
   let type = 'all';
 
-  /* ====== THỐNG KÊ TRUY CẬP (GoatCounter) ======
-     Điền tên bạn đã đăng ký ở goatcounter.com vào giữa hai dấu ngoặc kép.
-     Ví dụ đăng ký tên "khtn8" thì viết:  const GC_CODE = "khtn8";
-     Để trống "" thì không thống kê. */
-  const GC_CODE = "Huynhdan";
+  /* ====== CẤU HÌNH (điền vào giữa hai dấu ngoặc kép) ======
+
+     GC_CODE: tên đã đăng ký ở goatcounter.com để thống kê truy cập.
+              Ví dụ:  const GC_CODE = "khtn8";   Để trống "" thì không thống kê.
+
+     RATING_URL: đường dẫn "Web app URL" của Google Apps Script để nhận phiếu đánh giá.
+              Dạng:  https://script.google.com/macros/s/xxxxxxxx/exec
+              Để trống "" thì chưa gửi được đánh giá. */
+  const GC_CODE = "";
+  const RATING_URL = "";
 
   if (GC_CODE) {
     const gs = document.createElement('script');
@@ -120,9 +231,9 @@
   }
 
   const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-
   function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
+  /* ---------- danh sách bài ---------- */
   function render(){
     const kw = norm(q.value.trim());
     list.textContent = '';
@@ -135,7 +246,7 @@
       });
       if((kw || type!=='all') && !shown.length) return;
       const d = el('details','chuong'); d.style.setProperty('--c',ch.mau);
-      d.open = !!(shown.length) ;
+      d.open = !!(shown.length);
       const sm = el('summary');
       sm.append(el('span','ico',ch.icon), el('span',null,ch.ten), el('span','count', all.length ? all.length+' bài' : ''));
       d.append(sm);
@@ -158,7 +269,7 @@
     if(!list.children.length) list.append(el('p','empty','Không tìm thấy kết quả phù hợp.'));
   }
 
-  // trình xem
+  /* ---------- trình xem mô phỏng ---------- */
   const viewer=document.getElementById('viewer'), frame=document.getElementById('frame');
   function openSim(s,push){
     document.getElementById('vtitle').textContent = s.ten;
@@ -172,12 +283,34 @@
   function closeSim(){
     viewer.classList.remove('on'); frame.src='about:blank'; document.body.style.overflow='';
   }
-  document.getElementById('back').onclick = ()=>{ if(location.hash) history.back(); else closeSim(); };
-  window.addEventListener('popstate',()=>{
-    const id = location.hash.slice(1);
-    const s = D.sims.find(x=>x.id===id);
+  document.getElementById('back').onclick = ()=>{
+    if(history.state && history.state.sim) history.back();
+    else { history.replaceState(null,'',location.pathname+location.search); closeSim(); }
+  };
+
+  /* ---------- điều hướng giữa các trang ---------- */
+  const pageHome=document.getElementById('page-home'), pageRate=document.getElementById('page-rate');
+  const navBtns=document.querySelectorAll('#nav button');
+  function showPage(p){
+    pageHome.hidden = (p!=='home');
+    pageRate.hidden = (p!=='rate');
+    navBtns.forEach(b=>b.classList.toggle('on', b.dataset.page===p));
+    window.scrollTo(0,0);
+  }
+  function route(){
+    const h = location.hash.slice(1);
+    if(h==='danh-gia'){ closeSim(); showPage('rate'); return; }
+    showPage('home');
+    const s = D.sims.find(x=>x.id===h);
     s ? openSim(s,false) : closeSim();
-  });
+  }
+  function goto(p){
+    closeSim();
+    history.pushState(null,'', p==='rate' ? '#danh-gia' : location.pathname+location.search);
+    showPage(p);
+  }
+  navBtns.forEach(b=>b.addEventListener('click',()=>goto(b.dataset.page)));
+  window.addEventListener('popstate',route);
 
   q.addEventListener('input',render);
   document.getElementById('chips').addEventListener('click',e=>{
@@ -186,9 +319,63 @@
     b.classList.add('on'); type=b.dataset.t; render();
   });
 
+  /* ---------- phiếu đánh giá ---------- */
+  const form=document.getElementById('rateForm'), thanks=document.getElementById('rateThanks'), msg=document.getElementById('rateMsg');
+  const gopy=document.getElementById('gopy'), cc=document.getElementById('cc');
+  gopy.addEventListener('input',()=>{ cc.textContent = gopy.value.length; });
+  form.addEventListener('change',e=>{ const fs=e.target.closest('fieldset'); if(fs) fs.classList.remove('err'); });
+
+  function showThanks(){
+    form.reset(); cc.textContent='0';
+    form.hidden=true; thanks.hidden=false; window.scrollTo(0,0);
+  }
+  document.getElementById('again').onclick=()=>{ thanks.hidden=true; form.hidden=false; msg.textContent=''; };
+  document.getElementById('goHome').onclick=()=>goto('home');
+
+  form.addEventListener('submit', async e=>{
+    e.preventDefault();
+    msg.textContent=''; msg.className='msg';
+    const fd = new FormData(form);
+    const thieu = [];
+    ['hailong','tuhoc','thuantien'].forEach(n=>{
+      const fs = form.querySelector('fieldset[data-q="'+n+'"]');
+      const ok = !!fd.get(n);
+      fs.classList.toggle('err', !ok);
+      if(!ok) thieu.push(fs.dataset.no);
+    });
+    if(thieu.length){
+      msg.textContent = 'Bạn vui lòng trả lời câu ' + thieu.join(', ') + ' nhé.';
+      msg.className = 'msg bad'; return;
+    }
+    if(fd.get('website')){ showThanks(); return; }   // chống phiếu rác tự động
+
+    const data = {
+      hailong: fd.get('hailong'),
+      tuhoc: fd.get('tuhoc'),
+      thuantien: fd.get('thuantien'),
+      gopy: (fd.get('gopy')||'').toString().trim().slice(0,1000),
+      thietbi: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Điện thoại / máy tính bảng' : 'Máy tính'
+    };
+    if(!RATING_URL){
+      console.warn('Chưa điền RATING_URL trong index.html nên chưa gửi được đánh giá.');
+      msg.textContent = 'Hiện chưa gửi được phiếu đánh giá. Bạn vui lòng thử lại sau nhé.';
+      msg.className = 'msg bad'; return;
+    }
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Đang gửi…';
+    try{
+      await fetch(RATING_URL,{ method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) });
+      showThanks();
+    }catch(err){
+      msg.textContent = 'Gửi chưa được, bạn kiểm tra kết nối mạng rồi thử lại nhé.';
+      msg.className = 'msg bad';
+    }finally{
+      btn.disabled = false; btn.textContent = 'Gửi đánh giá';
+    }
+  });
+
   render();
-  const first = D.sims.find(x=>x.id===location.hash.slice(1));
-  if(first) openSim(first,false);
+  route();
 
   // cài như ứng dụng + chạy offline
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
