@@ -34,6 +34,4 @@ sims: [
       type: "thi-nghiem",
       file: "sims/Đòn bẩy 3D.html",
       mota: "Xác định cấu tạo và tác dụng của đòn bẩy."
-    /* ===== Thêm bài mới: copy khối trên, dán vào ĐÂY, rồi sửa lại ===== */
-  ]
-};
+   };
