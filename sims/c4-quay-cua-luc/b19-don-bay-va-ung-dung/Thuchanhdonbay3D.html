@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>Đòn bẩy 3D</title>
+<title>Bài thực hành trực tuyến: Đòn bẩy 3D</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
@@ -32,10 +32,80 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
 #status{font-weight:600;margin:8px 0 0}
 .note{color:var(--muted);font-size:13px;margin:8px 0 0}
 @media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}#stage{height:440px}}
+
+/* ===== Phần bổ sung: bài thực hành trực tuyến và tối ưu điện thoại ===== */
+.lab-intro{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.lab-intro h2,.worksheet h2{font-size:1.05rem;margin:0 0 8px}
+.lab-intro p{margin:5px 0}
+.lab-intro ol{margin:7px 0 0;padding-left:22px}
+.lab-intro li{margin:4px 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--scene);font-size:12px;font-weight:600}
+.worksheet{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:2px}
+.worksheet .sub{color:var(--muted);margin:0 0 12px}
+.student-info{display:grid;grid-template-columns:1fr 180px;gap:10px;margin:10px 0 14px}
+.student-info label,.answer-cell label{display:grid;gap:5px;font-weight:600;font-size:13px}
+.student-info input,.answer-cell input,.worksheet select{width:100%;min-width:0;border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--bg);color:var(--fg);font:inherit}
+.task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.task{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.task h3{font-size:.93rem;margin:0 0 6px}
+.task p{font-size:13px;margin:5px 0;color:var(--muted)}
+.answer-cell{margin-top:10px}
+.answer-cell input{max-width:180px}
+.question{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.question label{display:block;font-weight:600;margin-bottom:7px}
+.question select{max-width:620px}
+.worksheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.worksheet-actions button.primary{background:var(--on);color:var(--onfg);border-color:var(--on)}
+#labFeedback{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--scene);font-weight:600}
+#labFeedback:empty{display:none}
+.small-note{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:820px){
+ body{padding:10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+ .wrap{gap:10px}
+ h1{font-size:1.25rem}
+ #stage{height:clamp(320px,62svh,470px);min-height:320px;border-radius:9px}
+ .views{gap:7px}
+ button{min-height:42px;padding:9px 12px;font-size:14px;touch-action:manipulation}
+ .row{gap:7px}
+ section{padding:12px}
+ input[type=range]{height:34px}
+ #fin{height:42px;width:min(42vw,150px);font-size:16px}
+ label.ck{min-height:38px}
+ .lb{font-size:11px;padding:1px 4px}
+ .lab-intro{padding:12px}
+ .worksheet{padding:12px}
+ .task-grid{grid-template-columns:1fr}
+ .student-info{grid-template-columns:1fr}
+ .answer-cell input{max-width:none}
+ .worksheet select{max-width:none}
+}
+@media(min-width:821px) and (max-width:1100px){
+ .wrap{grid-template-columns:minmax(0,1fr) 310px}
+ #stage{height:540px}
+}
+@media(hover:none){
+ button{ -webkit-tap-highlight-color:transparent }
+}
+
 </style>
 <div class="wrap">
 <header><h1>Thí nghiệm đòn bẩy 3D</h1><p>Chọn số quả nặng, rồi kéo đầu A để đưa thanh AB về vị trí nằm ngang.</p></header>
 <main style="min-width:0">
+
+ <div class="lab-intro">
+  <h2>Bài thực hành: Khám phá tác dụng của đòn bẩy</h2>
+  <p><strong>Mục tiêu:</strong> Nhận biết điểm tựa O, điểm đặt lực và cánh tay đòn; khảo sát mối liên hệ giữa lực tác dụng, cánh tay đòn và mômen lực khi đòn bẩy cân bằng.</p>
+  <div class="pills"><span class="pill">Quan sát mô hình 3D</span><span class="pill">Thử nghiệm thay đổi thông số</span><span class="pill">Ghi kết quả và tự đánh giá</span></div>
+  <p><strong>Cách tiến hành:</strong></p>
+  <ol>
+   <li>Đưa mô hình về trạng thái ban đầu, sau đó chọn số quả nặng và vị trí treo ở phía B.</li>
+   <li>Chọn vị trí móc lực kế ở phía A. Nhấn <strong>“Kéo để cân bằng”</strong> để xem lực cần thiết.</li>
+   <li>Thay đổi vị trí móc lực kế hoặc vị trí quả nặng; quan sát lực F, cánh tay đòn d₁, d₂ và các mômen M<sub>F</sub>, M<sub>P</sub>.</li>
+   <li>Hoàn thành phiếu thực hành ở cuối trang. Có thể kéo mô hình để xoay góc nhìn và chụm hai ngón tay để phóng to/thu nhỏ.</li>
+  </ol>
+  <p class="small-note"><strong>Lưu ý:</strong> Mỗi quả nặng có trọng lượng 0,5 N. Các lỗ móc cách nhau 5 cm. Khi so sánh, chỉ thay đổi một yếu tố mỗi lần để dễ nhận ra ảnh hưởng.</p>
+ </div>
  <div id="stage" aria-label="Mô hình 3D đòn bẩy"></div>
  <div class="views"><button data-view="front">Nhìn chính diện</button><button data-view="angle">Nhìn nghiêng</button><button data-view="top">Nhìn từ trên</button><span>Kéo để xoay, cuộn hoặc chụm hai ngón để phóng to.</span></div>
 </main>
@@ -71,6 +141,71 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
   <label class="ck"><input type="checkbox" id="cN">Phản lực N của trục O</label>
   <p class="note">Giả thiết: các lỗ cách nhau 5 cm, thanh tự cân bằng khi chưa treo vật, bỏ qua ma sát. Chiều dài mũi tên P, F, N tỉ lệ với độ lớn lực (cùng một tỉ lệ). F′ = F·d₁/d₂ là lực nâng mà đòn bẩy có thể tạo ra từ lực kéo F; mũi tên F′ dài hơn 3,1 N được vẽ rút ngắn. Góc nghiêng là quy ước để so sánh: 3° cho mỗi 0,05 N·m chênh lệch mômen, tối đa 27°. Với đòn bẩy lý tưởng, chỉ cần mômen lệch nhau là thanh quay đến khi bị chặn.</p></section>
 </aside>
+
+<section class="worksheet" aria-labelledby="worksheetTitle">
+ <h2 id="worksheetTitle">Phiếu thực hành và báo cáo kết quả</h2>
+ <p class="sub">Thực hiện lần lượt 3 thí nghiệm bằng mô hình phía trên. Nhập lực cân bằng mà em quan sát được (đơn vị N), sau đó tự kiểm tra kết quả.</p>
+ <div class="student-info">
+  <label>Họ và tên
+   <input id="studentName" type="text" autocomplete="name" placeholder="Nhập họ và tên">
+  </label>
+  <label>Lớp
+   <input id="studentClass" type="text" placeholder="Ví dụ: 7B1">
+  </label>
+ </div>
+ <div class="task-grid">
+  <article class="task">
+   <h3>Thí nghiệm 1 – Cánh tay đòn ngắn</h3>
+   <p>Chọn 2 quả nặng; treo ở B cách O 20 cm; móc lực kế ở A cách O 10 cm. Nhấn “Kéo để cân bằng”.</p>
+   <div class="answer-cell"><label for="ans1">Lực cân bằng F (N)
+    <input id="ans1" type="text" inputmode="decimal" placeholder="Ví dụ: 2">
+   </label></div>
+  </article>
+  <article class="task">
+   <h3>Thí nghiệm 2 – Cánh tay đòn dài</h3>
+   <p>Giữ 2 quả nặng; treo ở B cách O 10 cm; móc lực kế ở A cách O 20 cm. Nhấn “Kéo để cân bằng”.</p>
+   <div class="answer-cell"><label for="ans2">Lực cân bằng F (N)
+    <input id="ans2" type="text" inputmode="decimal" placeholder="Ví dụ: 0,5">
+   </label></div>
+  </article>
+  <article class="task">
+   <h3>Thí nghiệm 3 – Hai cánh tay đòn bằng nhau</h3>
+   <p>Chọn 1 quả nặng; treo ở B cách O 15 cm; móc lực kế ở A cách O 15 cm. Nhấn “Kéo để cân bằng”.</p>
+   <div class="answer-cell"><label for="ans3">Lực cân bằng F (N)
+    <input id="ans3" type="text" inputmode="decimal" placeholder="Ví dụ: 0,5">
+   </label></div>
+  </article>
+ </div>
+ <div class="question">
+  <label for="concept1">Câu 1. Với cùng một vật và cùng vị trí treo vật, khi tăng cánh tay đòn của lực kéo thì lực cần để cân bằng sẽ:</label>
+  <select id="concept1">
+   <option value="">-- Chọn câu trả lời --</option>
+   <option value="increase">Tăng lên</option>
+   <option value="decrease">Giảm đi</option>
+   <option value="same">Không thay đổi</option>
+  </select>
+ </div>
+ <div class="question">
+  <label for="concept2">Câu 2. Khi đòn bẩy cân bằng, mômen lực của lực kéo và mômen lực của vật nặng có quan hệ như thế nào?</label>
+  <select id="concept2">
+   <option value="">-- Chọn câu trả lời --</option>
+   <option value="equal">Bằng nhau về độ lớn</option>
+   <option value="fgreater">Mômen của lực kéo lớn hơn</option>
+   <option value="pgreater">Mômen của vật nặng lớn hơn</option>
+  </select>
+ </div>
+ <div class="question">
+  <label for="reflection">Câu 3. Em rút ra nhận xét gì về mối quan hệ giữa lực và cánh tay đòn khi đòn bẩy cân bằng?</label>
+  <textarea id="reflection" rows="3" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--bg);color:var(--fg);font:inherit" placeholder="Viết nhận xét bằng lời của em..."></textarea>
+ </div>
+ <div class="worksheet-actions">
+  <button class="primary" type="button" id="checkLab">Kiểm tra câu trả lời</button>
+  <button type="button" id="clearLab">Làm lại phiếu</button>
+ </div>
+ <p id="labFeedback" role="status" aria-live="polite"></p>
+ <p class="small-note">Gợi ý: Với đòn bẩy cân bằng, P × d₂ = F × d₁. Khi tính mômen, đổi khoảng cách từ cm sang m. Kết quả kiểm tra chỉ hỗ trợ tự học; giáo viên có thể trao đổi thêm về cách giải thích của học sinh.</p>
+</section>
+
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -217,6 +352,38 @@ const applyF=()=>{
 $('#fgo').onclick=applyF;
 $('#fin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyF()}};
 $('#replay').onclick=()=>{stopPull();F=0;ang=0;vel=0;ui()};
+
+/* Phiếu thực hành: phản hồi tự kiểm tra, không thay đổi mô phỏng gốc */
+const labNum=id=>{const raw=$(id).value.trim().replace(',','.');return raw===''?NaN:Number(raw)};
+$('#checkLab').onclick=()=>{
+ const expected=[2,0.5,0.5],ids=['#ans1','#ans2','#ans3'];
+ const vals=ids.map(labNum);
+ const missing=vals.some(v=>!Number.isFinite(v));
+ const c1=$('#concept1').value,c2=$('#concept2').value,reflection=$('#reflection').value.trim();
+ if(missing||!c1||!c2||!reflection){
+  $('#labFeedback').textContent='Em hãy hoàn thành cả 3 kết quả lực, 2 câu trắc nghiệm và phần nhận xét trước khi kiểm tra.';
+  return;
+ }
+ const correct=vals.map((v,i)=>Math.abs(v-expected[i])<=0.03);
+ const c1ok=c1==='decrease',c2ok=c2==='equal';
+ const score=correct.filter(Boolean).length+(c1ok?1:0)+(c2ok?1:0);
+ const hints=[];
+ if(!correct[0])hints.push('TN1: kiểm tra lại với P = 1 N, d₂ = 0,20 m và d₁ = 0,10 m.');
+ if(!correct[1])hints.push('TN2: kiểm tra lại với P = 1 N, d₂ = 0,10 m và d₁ = 0,20 m.');
+ if(!correct[2])hints.push('TN3: hai cánh tay đòn bằng nhau nên lực cân bằng bằng trọng lượng vật.');
+ if(!c1ok)hints.push('Câu 1: cánh tay đòn lực kéo tăng thì lực cần để cân bằng giảm.');
+ if(!c2ok)hints.push('Câu 2: khi cân bằng, hai mômen lực bằng nhau về độ lớn.');
+ let message=`Kết quả tự kiểm tra: ${score}/5 ý đúng. `;
+ message+=score===5?'Rất tốt! Em đã hoàn thành các phép thử.':'Em hãy xem gợi ý và thử điều chỉnh câu trả lời.';
+ if(hints.length)message+=' '+hints.join(' ');
+ message+=' Nhận xét của em: '+reflection;
+ $('#labFeedback').textContent=message;
+};
+$('#clearLab').onclick=()=>{
+ ['#ans1','#ans2','#ans3','#studentName','#studentClass','#reflection'].forEach(id=>$(id).value='');
+ $('#concept1').value='';$('#concept2').value='';$('#labFeedback').textContent='';
+};
+
 ui();
 
 let last=performance.now();
