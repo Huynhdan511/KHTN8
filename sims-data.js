@@ -72,6 +72,14 @@ window.KHTN = {
       type: "tro-choi",
       file: "sims/ontap/Chinhphuckhobau_HK1.html",
       mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
+    },
+     {
+      id: "tayduasieuhang",
+      chuong: "ontap",
+      ten: "Tay đua siêu hạng",
+      type: "tro-choi",
+      file: "sims/ontap/vat-li-racer-game.html",
+      mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
     }
   ]
 };
