@@ -288,7 +288,7 @@
   </div>
 </section>
 
-<footer>Dành cho học sinh lớp 8. Mở được trên máy tính và điện thoại.</footer>
+<footer>Dành cho học sinh lớp 8. Mở được trên máy tính và điện thoại.<div id="visit" hidden style="margin-top:6px;font-weight:700">Lượt truy cập: <span id="visitN">…</span></div></footer>
 
 <div id="viewer" role="dialog" aria-modal="true">
   <div id="vbar">
@@ -315,6 +315,17 @@
   const GC_CODE = CFG.gcCode || "";
   const RATING_URL = CFG.ratingUrl || "";
 
+  // Bộ đếm lượt truy cập (cần bật "Allow adding visitor counts" trên GoatCounter)
+  if (GC_CODE) {
+    fetch('https://' + GC_CODE + '.goatcounter.com/counter/TOTAL.json')
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+      .then(function(d){
+        if (d && d.count) {
+          document.getElementById('visitN').textContent = d.count;
+          document.getElementById('visit').hidden = false;
+        }
+      }).catch(function(){});
+  }
   if (GC_CODE) {
     const gs = document.createElement('script');
     gs.async = true;
