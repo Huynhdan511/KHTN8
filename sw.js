@@ -1,6 +1,7 @@
 // Cache để học sinh xem lại được cả khi mạng yếu / mất mạng.
-const CACHE = 'khtn8-v1';
-const CORE = ['./', 'index.html', 'sims-data.js', 'manifest.json', 'icon.svg'];
+// Tên cache bắt đầu bằng "khtn8-" để không xoá nhầm cache của website KHTN 6 (cùng tên miền github.io).
+const CACHE = 'khtn8-v2';
+const CORE = ['./', 'index.html', 'config.js', 'sims-data.js', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -8,8 +9,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then(keys => Promise.all(
+      keys.filter(k => k.startsWith('khtn8-') && k !== CACHE).map(k => caches.delete(k))
+    )).then(() => self.clients.claim())
   );
 });
 
