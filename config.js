@@ -7,7 +7,7 @@ window.KHTN_CONFIG = {
 
   // Tên đăng ký ở goatcounter.com để thống kê truy cập.
   // Để trống "" thì không thống kê.
-  gcCode: "huynhdan",
+  gcCode: "khtn8huynhdan",
 
   // "URL ứng dụng web" của Google Apps Script nhận phiếu đánh giá.
   // Để trống "" thì chưa gửi được đánh giá.
