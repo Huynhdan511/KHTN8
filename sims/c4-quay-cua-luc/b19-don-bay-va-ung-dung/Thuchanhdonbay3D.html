@@ -126,12 +126,12 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
  <section><h2>Đổi hướng lực</h2><p id="dir" style="margin:0"></p></section>
  <section><h2>Số đo (tính ở vị trí thanh nằm ngang)</h2><table>
   <tr><td style="color:var(--P)">Lực do quả nặng P</td><td id="tP"></td></tr>
-  <tr><td>Cánh tay đòn của P (d₂)</td><td id="td2"></td></tr>
-  <tr><td style="color:var(--P)">Mômen M<sub>P</sub> = P·d₂</td><td id="tMP"></td></tr>
+  <tr><td>Cánh tay đòn của P (d₁)</td><td id="td2"></td></tr>
+  <tr><td style="color:var(--P)">Mômen M<sub>P</sub> = P·d₁</td><td id="tMP"></td></tr>
   <tr><td style="color:var(--F)">Lực kéo F</td><td id="tF"></td></tr>
-  <tr><td>Cánh tay đòn của F (d₁)</td><td id="td1"></td></tr>
-  <tr><td style="color:var(--F)">Mômen M<sub>F</sub> = F·d₁</td><td id="tMF"></td></tr>
-  <tr><td style="color:var(--R)">Lực nâng phía OB: F′ = F·d₁/d₂</td><td id="tR"></td></tr>
+  <tr><td>Cánh tay đòn của F (d₂)</td><td id="td1"></td></tr>
+  <tr><td style="color:var(--F)">Mômen M<sub>F</sub> = F·d₂</td><td id="tMF"></td></tr>
+  <tr><td style="color:var(--R)">Lực nâng phía OB: F′ = F·d₂/d₁</td><td id="tR"></td></tr>
   <tr><td>F cần để cân bằng</td><td id="tNeed"></td></tr></table>
   <p class="note" id="gain"></p></section>
  <section><h2>Hiển thị</h2>
@@ -139,7 +139,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
   <label class="ck"><input type="checkbox" id="cD" checked>Cánh tay đòn d₁, d₂</label>
   <label class="ck"><input type="checkbox" id="cR" checked>Lực đòn bẩy tạo ra phía OB (F′)</label>
   <label class="ck"><input type="checkbox" id="cN">Phản lực N của trục O</label>
-  <p class="note">Giả thiết: các lỗ cách nhau 5 cm, thanh tự cân bằng khi chưa treo vật, bỏ qua ma sát. Chiều dài mũi tên P, F, N tỉ lệ với độ lớn lực (cùng một tỉ lệ). F′ = F·d₁/d₂ là lực nâng mà đòn bẩy có thể tạo ra từ lực kéo F; mũi tên F′ dài hơn 3,1 N được vẽ rút ngắn. Góc nghiêng là quy ước để so sánh: 3° cho mỗi 0,05 N·m chênh lệch mômen, tối đa 27°. Với đòn bẩy lý tưởng, chỉ cần mômen lệch nhau là thanh quay đến khi bị chặn.</p></section>
+  <p class="note">Giả thiết: các lỗ cách nhau 5 cm, thanh tự cân bằng khi chưa treo vật, bỏ qua ma sát. Chiều dài mũi tên P, F, N tỉ lệ với độ lớn lực (cùng một tỉ lệ). F′ = F·d₂/d₁ là lực nâng mà đòn bẩy có thể tạo ra từ lực kéo F; mũi tên F′ dài hơn 3,1 N được vẽ rút ngắn. Góc nghiêng là quy ước để so sánh: 3° cho mỗi 0,05 N·m chênh lệch mômen, tối đa 27°. Với đòn bẩy lý tưởng, chỉ cần mômen lệch nhau là thanh quay đến khi bị chặn.</p></section>
 </aside>
 
 <section class="worksheet" aria-labelledby="worksheetTitle">
@@ -203,7 +203,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
   <button type="button" id="clearLab">Làm lại phiếu</button>
  </div>
  <p id="labFeedback" role="status" aria-live="polite"></p>
- <p class="small-note">Gợi ý: Với đòn bẩy cân bằng, P × d₂ = F × d₁. Khi tính mômen, đổi khoảng cách từ cm sang m. Kết quả kiểm tra chỉ hỗ trợ tự học; giáo viên có thể trao đổi thêm về cách giải thích của học sinh.</p>
+ <p class="small-note">Gợi ý: Với đòn bẩy cân bằng, P × d₁ = F × d₂. Khi tính mômen, đổi khoảng cách từ cm sang m. Kết quả kiểm tra chỉ hỗ trợ tự học; giáo viên có thể trao đổi thêm về cách giải thích của học sinh.</p>
 </section>
 
 </div>
@@ -331,7 +331,7 @@ function ui(){
  $('#tR').textContent=n&&hooked?fmt(F*d1/d2)+' N ↑':'—';
  const s=$('#status');s.style.color=eq?'var(--ok)':diff<0?'var(--P)':'var(--F)';
  s.textContent=!P&&!F?'Thanh cân bằng nằm ngang: không có lực nào làm thanh quay.':eq?'Cân bằng: mômen của F bằng mômen của P, thanh nằm ngang.':diff<0?'Mômen của F nhỏ hơn mômen của P: đầu B đi xuống.':'Mômen của F lớn hơn mômen của P: đầu A đi xuống, quả nặng được nâng lên.';
- $('#gain').textContent=!n||!hooked?'':d1>d2?'d₁ > d₂ nên F cân bằng < P: được lợi về lực.':d1<d2?'d₁ < d₂ nên F cân bằng > P: thiệt về lực.':'d₁ = d₂ nên F cân bằng = P: chỉ đổi hướng lực.';
+ $('#gain').textContent=!n||!hooked?'':d1>d2?'d₂ > d₁ nên F cân bằng < P: được lợi về lực.':d1<d2?'d₂ < d₁ nên F cân bằng > P: thiệt về lực.':'d₂ = d₁ nên F cân bằng = P: chỉ đổi hướng lực.';
  const R=F*d1/d2;
  $('#dir').innerHTML=n&&hooked&&F>0?`Kéo <b style="color:var(--F)">F = ${fmt(F)} N hướng xuống</b> ở phía OA, đòn bẩy tạo ra <b style="color:var(--R)">F′ = ${fmt(R)} N hướng lên</b> tại chỗ treo quả nặng phía OB. ${eq?'F′ bằng P.':R<P?'F′ nhỏ hơn P.':'F′ lớn hơn P.'}`:'Treo quả nặng và kéo lực kế để thấy lực đổi hướng.';
  $('#cmp').innerHTML=[1,2,3].map(k=>{const m=k*W*d2,st=k===n?' style="font-weight:800;color:var(--P)"':'';
@@ -368,8 +368,8 @@ $('#checkLab').onclick=()=>{
  const c1ok=c1==='decrease',c2ok=c2==='equal';
  const score=correct.filter(Boolean).length+(c1ok?1:0)+(c2ok?1:0);
  const hints=[];
- if(!correct[0])hints.push('TN1: kiểm tra lại với P = 1 N, d₂ = 0,20 m và d₁ = 0,10 m.');
- if(!correct[1])hints.push('TN2: kiểm tra lại với P = 1 N, d₂ = 0,10 m và d₁ = 0,20 m.');
+ if(!correct[0])hints.push('TN1: kiểm tra lại với P = 1 N, d₁ = 0,20 m và d₂ = 0,10 m.');
+ if(!correct[1])hints.push('TN2: kiểm tra lại với P = 1 N, d₁ = 0,10 m và d₂ = 0,20 m.');
  if(!correct[2])hints.push('TN3: hai cánh tay đòn bằng nhau nên lực cân bằng bằng trọng lượng vật.');
  if(!c1ok)hints.push('Câu 1: cánh tay đòn lực kéo tăng thì lực cần để cân bằng giảm.');
  if(!c2ok)hints.push('Câu 2: khi cân bằng, hai mômen lực bằng nhau về độ lớn.');
@@ -420,7 +420,7 @@ function frame(now){
  put(lR,oR.x+1.1,oR.y+Math.max(lenR,.5)+.2,1.05,showR,'F′ = '+fmt(R)+' N'+(R*S>5?' (vẽ rút ngắn)':''));
  put(lN,0,HY+(P+F)*S+.3,.95,showN,'N = '+fmt(P+F)+' N');
  put(lMP,2,HY+1.9,.7,sm&&wide&&n>0);put(lMF,-2.3,HY+2.4,.7,sm&&F>0&&wide);
- put(l1,a.x*.7,m1.position.y+.35,0,sd&&hooked,'d₁ = '+fmt(posA*Math.cos(ang)*5,1)+' cm');put(l2,Math.max(b.x,0)+1.6,m2.position.y,0,sd&&n>0,'d₂ = '+fmt(posB*Math.cos(ang)*5,1)+' cm');
+ put(l1,a.x*.7,m1.position.y+.35,0,sd&&hooked,'d₂ = '+fmt(posA*Math.cos(ang)*5,1)+' cm');put(l2,Math.max(b.x,0)+1.6,m2.position.y,0,sd&&n>0,'d₁ = '+fmt(posB*Math.cos(ang)*5,1)+' cm');
  const deg=Math.abs(ang)/DEG;put(lAng,7.6*Math.cos(ang/2),HY+7.6*Math.sin(ang/2),.25,deg>.5,'α = '+fmt(deg,1)+'°');
  /* lùi camera trên màn hình hẹp để thấy trọn thanh */
  const r=view.r*Math.max(1,1.05/cam.aspect),c=V(0,5.6,0);
