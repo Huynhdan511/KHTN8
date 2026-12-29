@@ -11,6 +11,9 @@ window.KHTN_CONFIG = {
 
   // "URL ứng dụng web" của Google Apps Script nhận phiếu đánh giá.
   // Để trống "" thì chưa gửi được đánh giá.
-  ratingUrl: "https://script.google.com/macros/s/AKfycbxIVWWKksPcPFxiJjBwXPQUOpEUlf14RSknBIWBG8Irg2ic78KNXlr1_qPI7Wj3Q16qxw/exec"
+    ratingUrl: "https://script.google.com/macros/s/AKfycbxIVWWKksPcPFxiJjBwXPQUOpEUlf14RSknBIWBG8Irg2ic78KNXlr1_qPI7Wj3Q16qxw/exec",
+
+  // URL Apps Script của bảng vàng
+  boardUrl: "https://script.google.com/macros/s/AKfycbzIKCrV1zN8g8y8PFVNmiGo-tUIQbwXHOhtStEfVRLb4jU6t8CaBzmJ7N-1a5vLOZk/exec"
 
 };
