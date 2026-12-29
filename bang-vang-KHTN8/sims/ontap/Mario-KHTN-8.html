@@ -1,0 +1,905 @@
+<title>Hành trình Vật lí 8</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Trò chơi chạy và nhảy kiểu Mario cho học sinh lớp 8 ôn tập Vật lí KHTN 8: Chương III Khối lượng riêng và áp suất, Chương IV Tác dụng làm quay của lực. Mỗi level đội đầu 10 khối dấu hỏi để trả lời câu hỏi trắc nghiệm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Concept: bảng điều khiển phòng thí nghiệm ôm lấy một sân chơi ngoài trời; màu cam của mũi tên lực là điểm nhấn duy nhất. */
+:root{
+  --bg:#f3f5f9; --panel:#ffffff; --fg:#14213d; --muted:#5b6784; --line:#d9dfec;
+  --accent:#e8590c; --accent-fg:#ffffff; --ok:#2b8a3e; --ok-bg:#e3f6e7; --bad:#c92a2a; --bad-bg:#fde8e8;
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1730; --panel:#18234a; --fg:#eef1fa; --muted:#a3aed0; --line:#2c3b6e;
+  --accent:#ff7a2e; --accent-fg:#1a1205; --ok:#69db7c; --ok-bg:#16361f; --bad:#ff8787; --bad-bg:#431818; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1730; --panel:#18234a; --fg:#eef1fa; --muted:#a3aed0; --line:#2c3b6e;
+  --accent:#ff7a2e; --accent-fg:#1a1205; --ok:#69db7c; --ok-bg:#16361f; --bad:#ff8787; --bad-bg:#431818; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5;margin:0;
+  padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-family:var(--font-display);font-size:1.5rem;line-height:1.1;margin:0;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.tools{display:flex;gap:8px}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.iconbtn:disabled{opacity:.4;cursor:default}
+.iconbtn[aria-pressed="true"]{background:transparent;color:var(--muted);text-decoration:line-through}
+.iconbtn:focus-visible,.btn:focus-visible,.opt:focus-visible,.pad button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.stage{position:relative;aspect-ratio:16/9;width:min(100%,max(320px,calc((100svh - 210px) * 16 / 9)));margin:0 auto;border-radius:14px;overflow:hidden;background:#9bd6ff;border:2px solid var(--fg);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(10,25,60,.75),0 0 6px rgba(10,25,60,.5);font-size:clamp(.75rem,2.4vw,1.05rem)}
+.hearts{display:flex;gap:2px;font-size:1.25em;line-height:1}
+.heart{color:#ff4d6d}.heart.lost{color:#fff;opacity:.35}
+.pips{display:flex;gap:3px;margin-top:4px}
+.pip{width:clamp(8px,2vw,14px);height:clamp(8px,2vw,14px);border-radius:3px;background:rgba(255,255,255,.45);border:1.5px solid rgba(10,25,60,.7)}
+.pip.ok{background:#51cf66}.pip.miss{background:#ff6b6b}
+.hud .right{text-align:right}
+.toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(20,33,61,.92);color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:clamp(.8rem,2.4vw,1rem);text-align:center;max-width:90%;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+
+.screen{position:absolute;inset:0;display:flex;background:rgba(14,26,60,.62);padding:12px;overflow:auto}
+#endScreen{position:fixed;z-index:40;background:rgba(10,18,44,.78);padding:14px}
+.card{background:var(--panel);color:var(--fg);border-radius:16px;padding:20px 22px;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35);margin:auto}
+.card h2{font-family:var(--font-display);font-size:clamp(1.3rem,4vw,1.9rem);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.card p{margin:6px 0}
+.muted{color:var(--muted)}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;min-height:46px}
+.btn.alt{background:transparent;color:var(--fg);border:2px solid var(--line)}
+.btn small{display:block;font-weight:700;font-size:.78rem;opacity:.85}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+ul.how{margin:8px 0 0;padding-left:1.2em;color:var(--muted);font-size:.92rem}
+ul.how li{margin:2px 0}
+.stars{font-size:1.8rem;letter-spacing:4px;color:var(--accent)}
+.review{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.review li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.9rem}
+.review .ra b{color:var(--fg)}
+
+#modal{position:fixed;inset:0;z-index:50;background:rgba(10,18,44,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.qcard{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;width:100%;max-width:660px;box-shadow:0 14px 50px rgba(0,0,0,.45);margin:auto}
+.qtag{display:inline-block;font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.qtext{font-family:var(--font-display);font-size:clamp(1.1rem,3.4vw,1.45rem);line-height:1.25;margin:0 0 12px;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:2px solid var(--line);background:transparent;color:var(--fg);border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;background:var(--line);display:grid;place-items:center;font-size:.85rem}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:.95rem}
+.fb.good{background:var(--ok-bg)}.fb.bad{background:var(--bad-bg)}
+.fb strong{display:block;margin-bottom:2px}
+.pad{display:none;justify-content:space-between;align-items:center;gap:12px;width:min(100%,640px);margin:0 auto}
+.pad .grp{display:flex;gap:10px}
+.pad button{width:68px;height:60px;border-radius:16px;border:2px solid var(--fg);background:var(--panel);color:var(--fg);font:inherit;font-weight:800;font-size:1.4rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:active,.pad button.on{background:var(--accent);color:var(--accent-fg)}
+.pad .jump{width:110px}
+@media (pointer:coarse){.pad{display:flex}.kbd{display:none}}
+.kbd{text-align:center;color:var(--muted);font-size:.88rem;margin:0}
+kbd{font-family:inherit;font-weight:800;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--panel)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* ---- Toàn màn hình & màn hình ngang ---- */
+.game{display:flex;flex-direction:column;gap:12px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center}
+.iconbtn .ic{width:18px;height:18px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbtn .ic.solid{fill:currentColor;stroke:none}
+.iconbtn[aria-pressed="true"]{opacity:.6}
+.hint{display:none;text-align:center;color:var(--muted);font-size:.88rem;margin:0}
+@media (orientation:portrait) and (pointer:coarse){.hint{display:block}}
+body.immersive{overflow:hidden}
+.game.fs,.game.compact{position:fixed;inset:0;z-index:100;background:#0b1226;align-items:center;justify-content:center;gap:0}
+.game.fs .stage,.game.compact .stage{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));max-height:100%;border:0;border-radius:0}
+.game.fs .ctrl,.game.compact .ctrl{position:absolute;top:max(6px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:8;gap:6px;flex-wrap:nowrap}
+.game.fs .iconbtn,.game.compact .iconbtn{width:38px;height:38px;min-height:0;padding:0;border-radius:10px;background:rgba(255,255,255,.85);color:#14213d;border:1px solid rgba(20,33,61,.3)}
+.game.fs .iconbtn .ic,.game.compact .iconbtn .ic{margin:0}
+.game.fs .iconbtn .tx,.game.compact .iconbtn .tx{display:none}
+.game.fs .pad,.game.compact .pad{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:auto;margin:0;z-index:7;pointer-events:none}
+.game.fs .pad button,.game.compact .pad button{pointer-events:auto;background:rgba(255,255,255,.55);border-color:rgba(20,33,61,.55);color:#14213d;width:76px;height:66px}
+.game.fs .pad .jump,.game.compact .pad .jump{width:124px}
+.game.fs .pad button:active,.game.fs .pad button.on,.game.compact .pad button:active,.game.compact .pad button.on{background:var(--accent);color:var(--accent-fg)}
+.game.compact .pad button{width:64px;height:56px}
+.game.compact .pad .jump{width:104px}
+.game.compact .card{padding:12px 16px}
+.game.compact .card h2{font-size:1.2rem}
+.game.compact ul.how{font-size:.8rem}
+.game.compact .btn{min-height:38px;padding:7px 14px;font-size:.95rem}
+.game.compact .qcard{padding:12px 14px}
+.game.compact .qtext{font-size:1rem;margin-bottom:8px}
+.game.compact .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.game.compact .opt{min-height:40px;padding:6px 8px;font-size:.88rem}
+.game.compact .fb{font-size:.85rem;padding:6px 8px;margin-top:8px}
+
+/* ---- Màn kết thúc: danh sách đầy đủ ---- */
+#endScreen .card{display:flex;flex-direction:column;max-width:780px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+#endScreen .card>*{flex:none}
+#endScreen .card>.review{flex:1 1 auto;min-height:0;overflow:auto;max-height:none;-webkit-overflow-scrolling:touch}
+.endhead{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.endhead h2{margin:0}
+.endhead .stars{font-size:1.5rem;letter-spacing:3px}
+.sum{margin:6px 0 0}
+.review li.lvh{border:0;padding:8px 0 0;font-weight:800;font-family:var(--font-display);font-size:1rem}
+.review li.lvh summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.review.inner{max-height:none;overflow:visible;margin-top:6px}
+.ri .rh{font-weight:800;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.ri .rq{font-weight:700}
+.ri .ra{margin-top:2px}
+.ri .re{font-size:.85rem;margin-top:2px}
+.badge{display:inline-block;border-radius:6px;padding:0 8px;margin-right:6px;font-size:.75rem;font-weight:800;color:var(--accent-fg)}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}.badge.skip{background:var(--muted)}
+.game.compact #endScreen .card{padding:10px 14px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:center;height:calc(100vh - 20px);height:calc(100dvh - 20px);max-height:none}
+.game.compact #endScreen .endhead{grid-column:1;grid-row:1}
+.game.compact #endScreen .card>.row{grid-column:2;grid-row:1;margin:0}
+.game.compact #endScreen .card>.row .btn{min-height:36px;padding:6px 12px;font-size:.9rem}
+.game.compact #endScreen .sum{grid-column:1/-1;grid-row:2;margin:0;font-size:.9rem}
+.game.compact #endScreen .lbl{display:none}
+.game.compact #endScreen .card>.review{grid-column:1/-1;grid-row:3;align-self:stretch}
+.game.compact #endScreen .endhead .stars{font-size:1.2rem}
+.game.compact .review li{padding:6px 8px;font-size:.85rem}
+
+/* ---- Cảm ứng ---- */
+html,body{overscroll-behavior:none}
+.game{-webkit-tap-highlight-color:transparent}
+canvas,.pad,.ctrl{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.screen,#modal{touch-action:pan-y}
+@media (pointer:coarse){.kbd-only{display:none}}
+.game.fs:not(.playing) .pad,.game.compact:not(.playing) .pad{visibility:hidden}
+.pad .grp{gap:18px;touch-action:none}
+.pad .grp button{pointer-events:none}
+.pad .jump{border-radius:999px}
+.game.fs .iconbtn,.game.compact .iconbtn{width:40px;height:40px}
+.game.fs .ctrl,.game.compact .ctrl{gap:8px}
+.game.fs .pad button,.game.compact .pad button{width:clamp(56px,18vh,84px);height:clamp(50px,16vh,74px);border-radius:18px}
+.game.fs .pad .jump,.game.compact .pad .jump{width:clamp(92px,30vh,140px);height:clamp(60px,21vh,92px);border-radius:999px}
+.game.fs .pad .grp button.on,.game.compact .pad .grp button.on{background:var(--accent);color:var(--accent-fg)}
+.pad .grp button.on{background:var(--accent);color:var(--accent-fg)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Hành trình Vật lí 8</h1>
+      <p>Ôn tập · KHTN 8 · Vật lí · Chương III và IV</p>
+    </div>
+  </header>
+
+  <div class="game" id="game">
+  <div class="ctrl" role="toolbar" aria-label="Điều khiển trò chơi">
+    <button class="iconbtn" id="pauseBtn" type="button" title="Tạm dừng (P)" disabled><svg class="ic solid" id="icPause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic solid" id="icPlay" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z"/></svg><span class="tx" id="txPause">Tạm dừng</span></button>
+    <button class="iconbtn" id="restartBtn" type="button" title="Chơi lại từ Level 1" aria-label="Restart, chơi lại từ Level 1" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span class="tx">Restart</span></button>
+    <button class="iconbtn" id="toMenuBtn" type="button" title="Về menu" aria-label="Về menu" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="tx">Về menu</span></button>
+    <button class="iconbtn" id="musicBtn" type="button" title="Bật/tắt nhạc" aria-label="Nhạc" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="tx">Nhạc</span></button>
+    <button class="iconbtn" id="sfxBtn" type="button" title="Bật/tắt hiệu ứng âm thanh" aria-label="Hiệu ứng" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="tx">Hiệu ứng</span></button>
+    <button class="iconbtn" id="fsBtn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình"><svg class="ic" id="icExp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ic" id="icShr" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="tx" id="txFs">Toàn màn hình</span></button>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Màn chơi"></canvas>
+    <div class="hud" aria-live="polite">
+      <div>
+        <div class="hearts" id="hearts"></div>
+        <div class="pips" id="pips"></div>
+      </div>
+      <div class="right"><div id="score">Điểm 0</div><div id="prog"></div></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <div class="screen" id="startScreen">
+      <div class="card">
+        <h2>Hành trình Vật lí 8</h2>
+        <p class="muted">Chạy qua phòng thí nghiệm, đội đầu 10 khối <b>?</b> để trả lời câu hỏi ôn tập, rồi chạm cờ đích. Mỗi lượt chơi, thứ tự câu hỏi và đáp án đều được xáo trộn.</p>
+        <ul class="how">
+          <li>Trả lời đúng: được điểm. Trả lời sai: mất 1 tim và nhận gợi ý để tự giải lại.</li>
+          <li>Nhảy lên đầu "Lực cản" để diệt. Chạm vào bên hông hoặc rơi xuống hố sẽ mất tim. Bạn có 5 tim mỗi level.</li>
+          <li>Phải mở đủ 10 khối <b>?</b> thì cờ đích mới mở. Phá đảo level này sẽ tự sang level tiếp theo (6 level, từ Bài 13 đến Bài 19).</li>
+          <li class="kbd-only">Phím <b>P</b> hoặc <b>Esc</b> để tạm dừng.</li>
+        </ul>
+        <div class="row">
+          <button class="btn trk" data-track="all" type="button">Bắt đầu</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen" id="pauseScreen" hidden>
+      <div class="card">
+        <h2>Tạm dừng</h2>
+        <p class="muted">Trò chơi đang dừng. Nhạc cũng tạm tắt.</p>
+        <div class="row">
+          <button class="btn" id="resumeBtn" type="button">Tiếp tục</button>
+          <button class="btn alt" id="pRestartBtn" type="button">Restart (về Level 1)</button>
+          <button class="btn alt" id="pMenuBtn" type="button">Về menu</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen" id="confirmScreen" hidden>
+      <div class="card">
+        <h2 id="cfTitle">Xác nhận</h2>
+        <p class="muted" id="cfText"></p>
+        <div class="row">
+          <button class="btn" id="cfYes" type="button">Đồng ý</button>
+          <button class="btn alt" id="cfNo" type="button">Hủy</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen" id="endScreen" hidden></div>
+  </div>
+
+  <div class="pad" id="pad">
+    <div class="grp"><button type="button" data-k="left" aria-label="Sang trái">◀</button><button type="button" data-k="right" aria-label="Sang phải">▶</button></div>
+    <button type="button" class="jump" data-k="jump" aria-label="Nhảy">Nhảy</button>
+  </div>
+  <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="qtext"></div>
+  </div>
+  <p class="hint">Xoay ngang điện thoại hoặc bấm "Toàn màn hình" để chơi rộng hơn.</p>
+  <p class="kbd">Di chuyển <kbd>←</kbd> <kbd>→</kbd> hoặc <kbd>A</kbd> <kbd>D</kbd> · Nhảy <kbd>Space</kbd> hoặc <kbd>↑</kbd> · Trả lời bằng chuột hoặc phím <kbd>1</kbd>–<kbd>4</kbd></p>
+</div>
+
+<script src="../../config.js"></script>
+<script src="../../bangvang.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- Bộ câu hỏi (6 bài, mỗi lượt chơi bốc ngẫu nhiên 10 câu/bài) ---------- */
+const BANK = [[{"n":1,"topic":"Bài 13 · Khối lượng riêng","q":"Hiện tượng nào sau đây xảy ra đối với khối lượng riêng của nước khi đun nước trong một bình thủy tinh?","o":["Khối lượng riêng của nước tăng.","Khối lượng riêng của nước giảm.","Khối lượng riêng của nước không thay đổi.","Khối lượng riêng của nước lúc đầu giảm sau đó mới tăng."],"a":1,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":2,"topic":"Bài 13 · Khối lượng riêng","q":"Một thùng đựng đầy nước cao 80 cm. Áp suất tại điểm A cách đáy 20 cm là bao nhiêu? Biết khối lượng riêng của nước là 1000 kg/m³.","o":["8000 N/m².","2000 N/m².","6000 N/m².","60000 N/m²."],"a":2,"e":"Điểm A cách mặt nước 80 − 20 = 60 cm = 0,6 m. p = d·h = 10000 × 0,6 = 6000 N/m².","h":"Tính độ cao cột nước phía trên điểm A (từ mặt nước xuống A), rồi dùng p = d·h với d = 10D."},{"n":3,"topic":"Bài 13 · Khối lượng riêng","q":"Cho m, V lần lượt là khối lượng và thể tích của một vật. Biểu thức xác định khối lượng riêng của chất tạo thành vật đó có dạng nào sao đây?","o":["ρ = m · V","ρ = m / V","ρ = V / m","ρ = m<sup>V</sup>"],"a":1,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":5,"topic":"Bài 13 · Khối lượng riêng","q":"Đặt một khối sắt có thể tích V₁ = 1 dm³ trên đĩa trái của cân Robecvan. Hỏi phải dùng bao nhiêu lít nước (đựng trong bình chứa có khối lượng không đáng kể) đặt lên đĩa phải để cân nằm thăng bằng? Cho khối lượng riêng của sắt là D₁ = 7800 kg/m³, của nước là D₂ = 1000 kg/m³.","o":["9,2l.","8,7l.","7,8l.","6,5l"],"a":2,"e":"m sắt = D₁·V₁ = 7800 × 0,001 = 7,8 kg. Cần 7,8 kg nước, tức 7,8 lít.","h":"Tính khối lượng sắt m = D·V (đổi dm³ ra m³). Cân thăng bằng thì khối lượng nước bằng khối lượng sắt; 1 kg nước ứng với 1 lít."},{"n":6,"topic":"Bài 13 · Khối lượng riêng","q":"Ở thể lỏng dưới áp suất thường, khối lượng riêng của nước có giá trị lớn nhất ở nhiệt độ:","o":["0°C.","100°C.","20°C.","4°C."],"a":3,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":7,"topic":"Bài 13 · Khối lượng riêng","q":"Cho ba bình giống hệt nhau đựng 3 chất lỏng: rượu, nước và thủy ngân với cùng một thể tích như nhau. Biết khối lượng riêng của thủy ngân là ρ<sub>Hg</sub> = 13600 kg/m³, của nước là ρ<sub>nước</sub> = 1000 kg/m³, của rượu là ρ<sub>rượu</sub> = 800 kg/m³. Hãy so sánh áp suất của chất lỏng lên đáy của các bình:","o":["ρ<sub>Hg</sub> &lt; ρ<sub>nước</sub> &lt; ρ<sub>rượu</sub>.","ρ<sub>Hg</sub> &gt; ρ<sub>rượu</sub> &gt; ρ<sub>nước</sub>.","ρ<sub>Hg</sub> &gt; ρ<sub>nước</sub> &gt; ρ<sub>rượu</sub>.","ρ<sub>nước</sub> &gt; ρ<sub>Hg</sub> &gt; ρ<sub>rượu</sub>."],"a":2,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":8,"topic":"Bài 13 · Khối lượng riêng","q":"Người ta thường nói sắt nặng hơn nhôm. Câu giải thích nào sau đây là không đúng?","o":["Vì trọng lượng của sắt lớn hơn trọng lượng của nhôm","Vì trọng lượng riêng của sắt lớn hơn trọng lượng riêng của nhôm","Vì khối lượng riêng của sắt lớn hơn khối lượng riêng của nhôm","Vì trọng lượng riêng của miếng sắt lớn hơn trọng lượng của miếng nhôm có cùng thể tích."],"a":0,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":9,"topic":"Bài 13 · Khối lượng riêng","q":"Bức tượng phật Di Lặc tại chùa Vĩnh Tràng (Mỹ Tho, Tiền Giang) là một trong những bức tượng phật khổng lồ nổi tiếng trên thế giới. Tượng cao 20 m, nặng 250 tấn. Thể tích đồng được dùng để đúc bức tượng trên có giá trị là bao nhiêu? Biết khối lượng riêng của đồng là 8900 kg/m³.","o":["280,8 m³.","2,808 m³.","2808 m³.","28,08 m³."],"a":3,"e":"V = m/D = 250000 / 8900 ≈ 28,08 m³ (khối lượng riêng của đồng là 8900 kg/m³).","h":"Dùng V = m/D, đổi 250 tấn ra kg; khối lượng riêng của đồng khoảng 8900 kg/m³."},{"n":10,"topic":"Bài 13 · Khối lượng riêng","q":"Phát biểu nào sau đây về khối lượng riêng là đúng?","o":["Khối lượng riêng của một chất là khối lượng của một đơn vị thể tích chất đó.","Nói khối lượng riêng của sắt là 7800 kg/m³ có nghĩa là 1 cm³ sắt có khối lượng 7800 kg.","Công thức tính khối lượng riêng là D = m.V.","Khối lượng riêng bằng trọng lượng riêng."],"a":0,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":11,"topic":"Bài 13 · Khối lượng riêng","q":"Khối lượng riêng của dầu ăn vào khoảng 800kg/m3 . Do đó, 2 lít dầu ăn sẽ có trọng lượng khoảng","o":["1,6N.","16N.","160N.","1600N."],"a":1,"e":"m = D·V = 800 × 0,002 = 1,6 kg; P = 10m = 16 N.","h":"Đổi 2 lít ra m³ (1 lít = 0,001 m³), tính m = D·V rồi P = 10m."},{"n":12,"topic":"Bài 13 · Khối lượng riêng","q":"Điền vào chỗ trống: \"Khi biết khối lượng riêng của một vật, ta có thể biết vật đó được cấu tạo bằng chất gì bằng cách đối chiếu với bảng ... của các chất.\"","o":["Khối lượng riêng.","Trọng lượng riêng.","Khối lượng.","Thể tích."],"a":0,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":13,"topic":"Bài 13 · Khối lượng riêng","q":"Tính khối lượng của một khối đá hoa cương dạng hình hộp chữ nhật có kích thước 2,0 m x 3,0 m x 1,5 m. Biết khối lượng riêng của đá hoa cương là ρ=2750kg/m³","o":["2475 kg.","24750 kg.","275 kg.","2750 kg."],"a":1,"e":"V = 2,0 × 3,0 × 1,5 = 9 m³; m = D·V = 2750 × 9 = 24750 kg.","h":"Tính thể tích V = dài × rộng × cao, rồi m = D·V."},{"n":14,"topic":"Bài 13 · Khối lượng riêng","q":"Khối lượng riêng của một chất cho ta biết khối lượng của một đơn vị thể tích chất đó.","o":["Đơn vị thể tích chất đó.","Đơn vị khối lượng chất đó.","Đơn vị trọng lượng chất đó.","Không có đáp án đúng."],"a":0,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":15,"topic":"Bài 13 · Khối lượng riêng","q":"Cho biết 13,5kg nhôm có thể tích là 5dm³. Khối lượng riêng của nhôm bằng bao nhiêu?","o":["2700kg/dm³","2700kg/m³","270kg/m³","260kg/m³"],"a":1,"e":"D = m/V = 13,5 / 0,005 = 2700 kg/m³.","h":"Đổi 5 dm³ ra m³ rồi dùng D = m/V. Chú ý đơn vị."},{"n":16,"topic":"Bài 13 · Khối lượng riêng","q":"Để xác định khối lượng riêng của các viên sỏi, ba bạn Sử, Sen, Anh đưa ra ý kiến như sau:<br>Sử: Mình chỉ cần một cái cân là đủ<br>Sen: Theo mình, cần một bình chia độ mới đúng<br>Anh: Sai bét, phải cần một cái cân và một bình chia độ mới xác định được chứ Theo em, ý kiến nào đúng","o":["Sử đúng.","Sen đúng.","Anh đúng.","Cả ba bạn cùng sai"],"a":2,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":17,"topic":"Bài 13 · Khối lượng riêng","q":"Muốn đo khối lượng riêng của quả cầu bằng sắt người ta dùng những dụng cụ gì?","o":["Chỉ cần dùng một cái cân.","Chỉ cần dùng một lực kế.","Cần dùng một cái cân và bình chia độ.","Chỉ cần dùng một bình chia độ."],"a":2,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":18,"topic":"Bài 13 · Khối lượng riêng","q":"Khối lượng riêng của sắt là 7800kg/m³. Vậy, 1kg sắt sẽ có thể tích vào khoảng","o":["12,8cm³","128cm³.","1.280cm³.","12.800cm³."],"a":1,"e":"V = m/D = 1/7800 ≈ 1,28·10⁻⁴ m³ = 128 cm³.","h":"Dùng V = m/D rồi đổi m³ ra cm³ (1 m³ = 10⁶ cm³)."},{"n":19,"topic":"Bài 13 · Khối lượng riêng","q":"1kg kem giặt VISO có thể tích 900cm³. Tính khối lượng riêng của kem giặt VISO và so sánh với khối lượng riêng của nước.","o":["1240kg/m³","1200kg/m³","1111,1kg/m³","1000kg/m³"],"a":2,"e":"D = 1 / 0,0009 ≈ 1111,1 kg/m³, lớn hơn khối lượng riêng của nước (1000 kg/m³).","h":"Đổi 900 cm³ ra m³ rồi dùng D = m/V; so sánh với 1000 kg/m³ của nước."},{"n":20,"topic":"Bài 13 · Khối lượng riêng","q":"Khối lượng riêng của nhôm là bao nhiêu?","o":["1300,6kg/m³","2700N","2700kg/m³","2700N/m³"],"a":2,"e":"","h":"Nhớ lại: D = m/V; 1 m³ = 1000 lít = 10⁶ cm³; P = 10m."},{"n":21,"topic":"Bài 13 · Khối lượng riêng","q":"Cho hai khối kim loại chì và sắt. Sắt có khối lượng gấp đôi chì. Biết khối lượng riêng của sắt và chì lần lượt là D₁ = 7800 kg/m³, D₂ = 11300 kg/m³. Tỉ lệ thể tích giữa sắt và chì gần nhất với giá trị nào sau đây?","o":["0,69.","2,9.","1,38.","3,2."],"a":1,"e":"V = m/D nên V sắt : V chì = (2m/7800) : (m/11300) = 2 × 11300 / 7800 ≈ 2,9.","h":"Viết V = m/D cho từng khối rồi lập tỉ số V sắt : V chì, với m sắt = 2 lần m chì."},{"n":22,"topic":"Bài 13 · Khối lượng riêng","q":"Cho biết 1kg nước có thể tích 1 lít còn 1kg dầu hỏa có thể tích 5/4 lít. Phát biểu nào sau đây là đúng?","o":["1 lít nước có thể tích lớn hơn 1 lít dầu hỏa","1 lít dầu hỏa có khối lượng lớn hơn 1 lít nước","Khối lượng riêng của dầu hỏa bằng 5/4 khối lượng riêng của dầu hỏa","Khối lượng riêng của nước bằng 5/4 khối lượng riêng của dầu hỏa."],"a":3,"e":"Nước: 1 kg/lít. Dầu hỏa: 1 kg chiếm 5/4 lít nên 4/5 kg/lít. Tỉ số = 1 : 4/5 = 5/4.","h":"Khối lượng riêng của nước là 1 kg trên 1 lít. Tính khối lượng riêng của dầu hỏa rồi lập tỉ số."},{"n":23,"topic":"Bài 13 · Khối lượng riêng","q":"Biết 10 lít cát có khối lượng 15 kg. Tính thể tích của 1 tấn cát.","o":["0,667m³","0,667m⁴.","0,778m³.","0,778m⁴."],"a":0,"e":"10 lít = 0,01 m³ nặng 15 kg, D = 1500 kg/m³. V = 1000 / 1500 ≈ 0,667 m³.","h":"Tính khối lượng riêng của cát từ 10 lít và 15 kg (đổi ra m³), sau đó V = m/D với m = 1000 kg."},{"n":24,"topic":"Bài 13 · Khối lượng riêng","q":"Có một vật làm bằng kim loại, khi treo vật đó vào một lực kế và nhúng chìm trong một bình tràn đựng nước thì lực kế chỉ 8,5 N đồng thời lượng nước tràn ra có thể tích 0,5 lít. Hỏi vật đó có khối lượng là bao nhiêu và làm bằng chất gì? Cho khối lượng riêng của nước là 1000 kg/m³.","o":["13,5 kg – Nhôm.","13,5 kg – Đá hoa cương.","1,35 kg – Nhôm.","1,35 kg – Đá hoa cương."],"a":2,"e":"F<sub>A</sub> = d·V = 10000 × 0,0005 = 5 N. P = 8,5 + 5 = 13,5 N nên m = 1,35 kg. D = 1,35 / 0,0005 = 2700 kg/m³ là nhôm.","h":"F<sub>A</sub> = d<sub>nước</sub>·V (V là thể tích nước tràn). Trọng lượng vật = số chỉ lực kế + F<sub>A</sub>. Từ đó tính khối lượng và khối lượng riêng."},{"n":25,"topic":"Bài 13 · Khối lượng riêng","q":"Cho khối lượng riêng của Al, Fe, Pd, đá lần lượt là 2700 kg/m³, 7800 kg/m³, 11300 kg/m³, 2600 kg/m³. Một khối đồng chất có thể tích 300 cm³, nặng 810g đó là khối","o":["Al ( aluminium)","Fe (iron)","Pd (Palladium)","Đá"],"a":0,"e":"D = m/V = 810 g / 300 cm³ = 2,7 g/cm³ = 2700 kg/m³, đó là nhôm.","h":"Tính D = m/V (đổi sang kg/m³) rồi đối chiếu với bảng khối lượng riêng."}],[{"n":1,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Muốn tăng áp suất thì:","o":["giảm diện tích mặt bị ép và giảm áp lực theo cùng tỉ lệ.","giảm diện tích mặt bị ép và tăng áp lực.","tăng diện tích mặt bị ép và tăng áp lực theo cùng tỉ lệ.","tăng diện tích mặt bị ép và giảm áp lực."],"a":1,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":3,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Niu tơn (N) là đơn vị của:","o":["Áp lực.","Áp suất.","Năng lượng.","Quãng đường."],"a":0,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":4,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Tác dụng của áp lực phụ thuộc vào:","o":["phương của lực.","chiều của lực.","điểm đặt của lực.","độ lớn của áp lực và diện tích mặt bị ép."],"a":3,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":5,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Công thức nào sau đây là công thức tính áp suất?","o":["p = F/S","p = F.S","p = P/S","p = d.V"],"a":0,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":6,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Trường hợp nào trong các trường hợp sau có thể làm tăng áp suất của một vật lên vật khác?","o":["Giữ nguyên áp lực tác dụng vào vật, tăng diện tích mặt bị ép.","Giữ nguyên áp lực tác dụng vào vật, giảm diện tích mặt bị ép.","Giữ nguyên diện tích mặt bị ép, giảm áp lực tác dụng vào vật.","Vừa giảm áp lực tác dụng vào vật vừa tăng diện tích mặt bị ép."],"a":1,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":7,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Chỉ ra kết luận sai trong các kết luận sau:","o":["Áp lực là lực ép có phương vuông góc với mặt bị ép.","Đơn vị của áp suất là N/m².","Áp suất là độ lớn của áp lực trên một diện tích bị ép.","Đơn vị của áp lực là đơn vị của lực."],"a":2,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":8,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Muốn giảm áp suất thì:","o":["giảm diện tích mặt bị ép và giảm áp lực theo cùng tỉ lệ","tăng diện tích mặt bị ép và tăng áp lực theo cùng tỉ lệ","tăng diện tích mặt bị ép và giữ nguyên áp lực","giảm diện tích mặt bị ép và giữ nguyên áp lực"],"a":2,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":9,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Muốn giảm áp suất lên diện tích bị ép ta có thể làm như thế nào?","o":["Giảm áp lực lên diện tích bị ép.","Giảm diện tích bị ép.","Tăng áp lực và tăng diện tích bị ép lên cùng một số lần.","Tăng áp lực và giảm diện tích bị ép."],"a":0,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":10,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Áp lực là:","o":["Lực ép có phương vuông góc với mặt bị ép.","Lực ép có phương song song với mặt bị ép.","Lực ép có phương tạo với mặt bị ép một góc bất kì.","Lực ép có phương trùng với mặt bị ép."],"a":0,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":11,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Đơn vị đo áp suất là:","o":["N/m2.","N/m3.","kg/m3.","N"],"a":0,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":12,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Đặt một bao gạo 60kg lên một ghế 4 chân có khối lượng 4kg. Diện tích tiếp xúc với mặt đất của mỗi chân ghế là 8cm². Áp suất mà gạo và ghế tác dụng lên mặt đất là:","o":["p = 20000N/m²","p = 2000000N/m²","p = 200000N/m²","Là một giá trị khác"],"a":2,"e":"F = P = 10 × (60 + 4) = 640 N; S = 4 × 8 cm² = 32 cm² = 0,0032 m²; p = F/S = 200000 N/m².","h":"Áp lực bằng tổng trọng lượng gạo và ghế; diện tích tiếp xúc là của cả 4 chân (đổi cm² ra m²), rồi p = F/S."},{"n":13,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Đơn vị của áp lực là:","o":["N/m²","Pa","N","N/cm²"],"a":2,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":14,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Cùng một lực như nhau tác dụng lên hai vật khác nhau. Diện tích tác dụng của lực lên vật A lớn gấp đôi diện tích lực tác dụng lên vật B.","o":["Áp suất tác dụng lên vật A lớn gấp đôi áp suất tác dụng lên vật B","Áp suất tác dụng lên vật B lớn gấp đôi áp suất tác dụng lên vật A","Áp suất tác dụng lên hai vật như nhau","Áp suất tác dụng lên vật A lớn gấp bốn lần áp suất tác dụng lên vật B"],"a":1,"e":"Cùng lực F, p = F/S. S của A gấp đôi S của B nên áp suất lên B gấp đôi áp suất lên A.","h":"Cùng lực F thì p = F/S: diện tích lớn gấp bao nhiêu lần thì áp suất nhỏ đi bấy nhiêu lần."},{"n":15,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Cùng một lực như nhau tác dụng lên hai vật khác nhau. Diện tích tác dụng của lực lên vật A lớn gấp bốn lần diện tích lực tác dụng lên vật B.","o":["Áp suất tác dụng lên vật A lớn gấp bốn lần áp suất tác dụng lên vật B","Áp suất tác dụng lên vật B lớn gấp đôi áp suất tác dụng lên vật A","Áp suất tác dụng lên hai vật như nhau","Áp suất tác dụng lên vật B lớn gấp bốn lần áp suất tác dụng lên vật A"],"a":3,"e":"Cùng lực F, p = F/S. S của A gấp bốn S của B nên áp suất lên B gấp bốn lần.","h":"Cùng lực F thì p = F/S: diện tích lớn gấp bao nhiêu lần thì áp suất nhỏ đi bấy nhiêu lần."},{"n":16,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Móng nhà phải xây rộng bản hơn tường vì:","o":["để giảm trọng lượng của tường xuống mặt đất","để tăng trọng lượng của tường xuống mặt đất","để tăng áp suất lên mặt đất","để giảm áp suất tác dụng lên mặt đất"],"a":3,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":17,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Khi đoàn tàu đang chuyển động trên đường nằm ngang thì áp lực có độ lớn bằng lực nào?","o":["Lực kéo do đầu tàu tác dụng lên toa tàu.","Trọng lực của tàu.","Lực ma sát giữa tàu và đường ray.","Cả 3 lực trên."],"a":1,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":18,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Khi đóng đinh vào tường ta thường đóng mũi đinh vào tường mà không đóng mũ (tai) đinh vào? Tại sao vậy?","o":["Đóng mũi đinh vào tường để tăng áp lực tác dụng nên đinh dễ vào hơn.","Mũi đinh có diện tích nhỏ nên với cùng áp lực thì có thể gây ra áp suất lớn nên đinh dễ vào hơn.","Mũ đinh có diện tích lớn nên áp lực nhỏ vì vậy đinh khó vào hơn.","Đóng mũi đinh vào tường là do thói quen còn đóng đầu nào cũng được."],"a":1,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":19,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Khi nằm trên đệm mút ta thấy êm hơn khi nằm trên phản gỗ. Tại sao vậy?","o":["Vì đệm mút mềm hơn phản gỗ nên áp suất tác dụng lên người giảm.","Vì đệm mút dầy hơn phản gỗ nên áp suất tác dụng lên người giảm.","Vì đệm mút dễ biến dạng để tăng diện tích tiếp xúc vì vậy giảm áp suất tác dụng lên thân người.","Vì lực tác dụng của phản gỗ vào thân người lớn hơn."],"a":2,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":20,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Vật thứ nhất có khối lượng m₁ = 0,5kg, vật thứ hai có khối lượng 1kg. Hãy so sánh áp suất p₁ và p₂ của hai vật trên mặt sàn nằm ngang.","o":["p₁ = p₂","p₁ = 2p₂","2p₁ = p₂","Không so sánh được."],"a":3,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":21,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Khi nhúng một khối lập phương vào nước, mặt nào của khối lập phương chịu áp lực lớn nhất của nước?","o":["Áp lực như nhau ở cả 6 mặt.","Mặt trên","Mặt dưới","Các mặt bên"],"a":2,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."},{"n":22,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Một hình hộp chữ nhật có kích thước 20cm x 10cm x 5cm được đặt trên bàn nằm ngang. Biết trọng lượng riêng của chất làm nên vật là d = 2.10⁴ N/m³. Áp suất lớn nhất và nhỏ nhất tác dụng lên mặt bàn là bao nhiêu? Lấy g = 10m/s².","o":["p<sub>max</sub>= 4000Pa;p<sub>min</sub> = 1000Pa","p<sub>max</sub>=10000Pa;p<sub>min</sub>=2000Pa","p<sub>max</sub>=4000Pa;p<sub>min</sub>=1500Pa","p<sub>max</sub>=10000Pa;p<sub>min</sub>=5000Pa"],"a":0,"e":"Với vật hình hộp, p = d·h. p<sub>max</sub> khi h lớn nhất = 20 cm: 2·10⁴ × 0,2 = 4000 Pa. p<sub>min</sub> khi h nhỏ nhất = 5 cm: 2·10⁴ × 0,05 = 1000 Pa.","h":"Với khối hình hộp đồng chất, p = d·h. Áp suất lớn nhất và nhỏ nhất ứng với hai cách đặt cho chiều cao h lớn nhất và nhỏ nhất."},{"n":24,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Biết thầy Giang có khối lượng 60 kg, diện tích một bàn chân là 30 cm². Tính áp suất thầy Giang tác dụng lên sàn khi đứng cả hai chân","o":["1Pa","2 Pa","10Pa","100.000Pa"],"a":3,"e":"F = P = 600 N; S = 2 × 30 cm² = 0,006 m²; p = 600 / 0,006 = 100000 Pa.","h":"Áp lực bằng trọng lượng của thầy; diện tích tiếp xúc là hai bàn chân (đổi cm² ra m²), rồi p = F/S."},{"n":25,"topic":"Bài 15 · Áp suất trên một bề mặt","q":"Đơn vị nào sau đây không phải là đơn vị tính áp suất?","o":["N/m²","Pa","N/m³","kPa"],"a":2,"e":"","h":"Nhớ lại: p = F/S; áp lực là lực ép vuông góc với mặt bị ép; đơn vị Pa = N/m²."}],[{"n":1,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Áp suất mà chất lỏng tác dụng lên một điểm phụ thuộc:","o":["Khối lượng lớp chất lỏng phía trên","Trọng lượng lớp chất lỏng phía trên","Thể tích lớp chất lỏng phía trên","Độ cao lớp chất lỏng phía trên"],"a":3,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":2,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Hút bớt không khí trong một vỏ hộp đựng sữa bằng giấy, ta thấy vỏ hộp giấy bị bẹp lại vì:","o":["việc hút mạnh đã làm bẹp hộp.","áp suất bên trong hộp tăng lên làm cho hộp bị biến dạng.","áp suất bên trong hộp giảm, áp suất khí quyển ở bên ngoài hộp lớn hơn làm nó bẹp.","khi hút mạnh làm yếu các thành hộp làm hộp bẹp đi."],"a":2,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":3,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Nhận xét nào sau đây là sai khi nói về áp suất khí quyển?","o":["Độ lớn của áp suất khí quyển có thể được tính bằng công thức p = d.h","Độ lớn của áp suất khí quyển có thể được tính bằng chiều cao của cột thủy ngân trong ống Tôrixenli.","Càng lên cao áp suất khí quyển càng giảm.","Ta có thể dùng mmHg làm đơn vị đo áp suất khí quyển."],"a":0,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":4,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Điều nào sau đây đúng khi nói về áp suất chất lỏng?","o":["Chất lỏng gây áp suất theo mọi phương.","Áp suất tác dụng lên thành bình không phụ thuộc diện tích bị ép.","Áp suất gây ra do trọng lượng của chất lỏng tác dụng lên một điểm tỉ lệ nghịch với độ sâu.","Nếu cùng độ sâu thì áp suất như nhau trong mọi chất lỏng khác nhau"],"a":0,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":5,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Trong các hiện tượng sau đây, hiện tượng nào không do áp suất khí quyển gây ra?","o":["Một cốc đựng đầy nước được đậy bằng miếng bìa khi lộn ngược cốc thì nước không chảy ra ngoài.","Con người có thể hít không khí vào phổi.","Chúng ta khó rút chân ra khỏi bùn.","Vật rơi từ trên cao xuống."],"a":3,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":6,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Áp suất khí quyển thay đổi như thế nào khi độ cao càng tăng?","o":["Càng tăng","Càng giảm","Không thay đổi","Có thể vừa tăng, vừa giảm"],"a":1,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":7,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Điều nào sau đây sai khi nói về áp suất chất lỏng?","o":["Chất lỏng gây áp suất theo mọi phương.","Áp suất tác dụng lên thành bình phụ thuộc diện tích bị ép.","Áp suất gây ra do trọng lượng của chất lỏng tác dụng lên một điểm tỉ lệ với độ sâu.","Áp suất tại những điểm trên một mặt phẳng nằm ngang trong chất lỏng đứng yên là khác nhau"],"a":3,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":8,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Áp suất khí quyển bằng 76 cmHg đổi ra là:","o":["76 N/m²","760 N/m²","103360 N/m²","10336000 N/m²"],"a":2,"e":"76 cmHg = 0,76 m × 136000 N/m³ = 103360 N/m².","h":"Đổi cmHg ra m rồi dùng p = d·h với d của thủy ngân = 136000 N/m³."},{"n":9,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Một căn phòng rộng 4m, dài 6m, cao 3m. Biết khối lượng riêng của không khí là 1,29 kg/m³. Tính trọng lượng của không khí trong phòng.","o":["500 N","789,7 N","928,8 N","1000 N"],"a":2,"e":"V = 4 × 6 × 3 = 72 m³; m = 1,29 × 72 = 92,88 kg; P = 10m = 928,8 N.","h":"Tính thể tích phòng V, khối lượng m = D·V, rồi trọng lượng P = 10m."},{"n":10,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Người ta dùng một áp kế để xác định độ cao. Kết quả cho thấy chân núi áp kế chỉ 75 cmHg, ở đỉnh núi áp kế chỉ 71,5 cmHg. Nếu trọng lượng riêng của không khí không đổi và có độ lớn là 12,5N, trọng lượng riêng của thủy ngân là 136000 N/m³ thì đỉnh núi cao bao nhiêu mét?","o":["321,1 m","525,7 m","380,8 m","335,6 m"],"a":2,"e":"Chênh lệch 75 − 71,5 = 3,5 cmHg = 0,035 × 136000 = 4760 Pa; h = 4760 / 12,5 = 380,8 m.","h":"Tính chênh lệch áp suất giữa chân và đỉnh núi (đổi cmHg ra Pa), rồi h = Δp / d của không khí."},{"n":12,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Một cục nước đá đang nổi trong bình nước. Mực nước trong bình thay đổi như thế nào khi cục nước đá tan hết:","o":["Tăng","Giảm","Không đổi","Không xác định được"],"a":2,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":13,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Một bình hình trụ cao 1m đựng đầy nước. Biết khối lượng riêng của nước là 1000kg/m³. Áp suất của nước tác dụng lên đáy bình là:","o":["10000Pa","400Pa","250Pa","25000Pa"],"a":0,"e":"p = d·h = 10000 × 1 = 10000 Pa.","h":"Dùng p = d·h với d = 10D."},{"n":14,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Một bình hình trụ cao 1,8m đựng đầy rượu. Biết khối lượng riêng của rượu là 800kg/m³. Áp suất của rượu tác dụng lên điểm M cách đáy bình 20 cm là:","o":["1440Pa","1280Pa","12800Pa","1600Pa"],"a":2,"e":"Điểm M cách mặt rượu 1,8 − 0,2 = 1,6 m; p = 8000 × 1,6 = 12800 Pa.","h":"Tìm độ sâu của điểm M (tính từ mặt rượu), d = 10D, rồi p = d·h."},{"n":16,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Cho khối lượng riêng của thủy ngân là 13600kg/m³. Trọng lượng riêng của nước là 10000N/m³. Ở cùng một độ sâu, áp suất của thủy ngân lớn hơn áp suất của nước bao nhiêu lần?","o":["13,6 lần","1,36 lần","136 lần","Không xác định được vì thiếu yếu tố."],"a":0,"e":"Cùng độ sâu, p tỉ lệ với trọng lượng riêng: 136000 / 10000 = 13,6 lần.","h":"Cùng độ sâu thì p tỉ lệ thuận với trọng lượng riêng; đổi khối lượng riêng ra trọng lượng riêng."},{"n":17,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Một tàu ngầm đang di chuyển dưới biển. Áp kế đặt ở ngoài vỏ tàu chỉ 875000 N/m², một lúc sau áp kế chỉ 1165000 N/m². Nhận xét nào sau đây là đúng?","o":["Tàu đang lặn xuống","Tàu đang chuyển động về phía trước theo phương ngang","Tàu đang từ từ nổi lên","Tàu đang chuyển động lùi về phía sau theo phương ngang"],"a":0,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":18,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Cho khối lượng riêng của dầu là 800kg/m³. Trọng lượng riêng của nước là 10000N/m³. Ở cùng 1 độ sâu, áp suất của nước lớn hơn áp suất của dầu bao nhiêu lần?","o":["1,25 lần","1,36 lần","14,6 lần","Không xác định được vì thiếu yếu tố."],"a":0,"e":"d dầu = 8000 N/m³. Tỉ số áp suất = 10000 / 8000 = 1,25.","h":"Đổi khối lượng riêng của dầu ra trọng lượng riêng, rồi lập tỉ số d nước : d dầu."},{"n":19,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Trong một bình thông nhau chứa thủy ngân, người ta đổ thêm vào một nhánh axit sunfuaric và nhánh còn lại đổ thêm nước. Khi cột nước trong nhánh thứ hai là 64cm thì mực thủy ngân ở hai nhánh ngang nhau. Hỏi độ cao của cột axit sunfuaric là giá trị nào trong các giá trị sau đây. Biết trọng lượng riêng của axit sunfuaric và của nước lần lượt là d₁ = 18000N/m³ và d₂ = 10000N/m³.","o":["64 cm","42,5 cm","35,6 cm","32 cm"],"a":2,"e":"Áp suất hai nhánh bằng nhau: d₁·h₁ = d₂·h₂ nên h₁ = 10000 × 64 / 18000 ≈ 35,6 cm.","h":"Tại mặt phân cách, áp suất hai nhánh bằng nhau: d₁·h₁ = d₂·h₂."},{"n":20,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Trong các kết luận sau, kết luận nào không đúng đối với bình thông nhau?","o":["Bình thông nhau là bình có 2 hoặc nhiều nhánh thông nhau.","Tiết diện của các nhánh bình thông nhau phải bằng nhau.","Trong bình thông nhau có thể chứa 1 hoặc nhiều chất lỏng khác nhau.","Trong bình thông nhau chứa cùng 1 chất lỏng đứng yên, các mực chất lỏng ở các nhánh luôn ở cùng 1 độ cao."],"a":1,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":21,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Hiện tượng nào sau đây do áp suất khí quyển gây ra?","o":["Săm ruột xe đạp bơm căng để ngoài nắng có thể bị nổ.","Thổi hơi vào quả bóng bay, quả bóng bay sẽ phồng lên.","Quả bóng bàn bị bẹp thả vào nước nóng sẽ phồng lên như cũ.","Dùng một ống nhựa nhỏ có thể hút nước từ cốc nước vào miệng."],"a":3,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":22,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Điều nào sau đây là đúng khi nói về áp suất của chất lỏng?","o":["Chất lỏng gây ra áp suất theo mọi phương lên đáy bình, thành bình và các vật ở trong lòng nó.","Chất lỏng gây ra áp suất theo phương ngang.","Chất lỏng gây ra áp suất theo phương thẳng đứng, hướng từ dưới lên trên.","Chất lỏng chỉ gây ra áp suất tại những điểm ở đáy bình chứa."],"a":0,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":23,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Áp suất khí quyển không được tính bằng công thức p = d.h vì:","o":["Vì khí quyển không có trọng lượng riêng.","Vì khí quyển có độ cao rất lớn.","Vì độ cao cột khí quyển không thể xác định chính xác, trọng lượng riêng khí quyển là thay đổi.","Vì khí quyển rất nhẹ."],"a":2,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":24,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Điều nào sau đây đúng khi nói về bình thông nhau?","o":["Trong bình thông nhau chứa cùng một chất lỏng đứng yên, lượng chất lỏng ở hai nhánh luôn khác nhau.","Trong bình thông nhau chứa cùng một chất lỏng đứng yên, không tồn tại áp suất của chất lỏng.","Trong bình thông nhau chứa cùng một chất lỏng đứng yên, mực chất lỏng ở hai nhánh có thể khác nhau","Trong bình thông nhau chứa cùng một chất lỏng đứng yên, các mực chất lỏng ở hai nhánh luôn có cùng một độ cao."],"a":3,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."},{"n":25,"topic":"Bài 16 · Áp suất chất lỏng, áp suất khí quyển","q":"Trong các hiện tượng sau đây hiện tượng nào liên quan đến áp suất khí quyển?","o":["Các ống thuốc tiêm nếu bẻ một đầu rồi dốc ngược thuốc vẫn không chảy ra ngoài.","Các nắp ấm trà có lỗ nhỏ ở nắp sẽ rót nước dễ hơn.","Trên các nắp bình xăng của xe máy có lỗ nhỏ thông với không khí.","Các ví dụ trên đều liên quan đến áp suất khí quyển."],"a":3,"e":"","h":"Nhớ lại: p = d·h (d = 10D); áp suất chất lỏng phụ thuộc độ sâu; áp suất khí quyển giảm khi lên cao."}],[{"n":1,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Công thức tính lực đẩy Archimedes là:","o":["F<sub>A</sub> =DV","F<sub>A</sub> = P<sub>vat</sub>","F<sub>A</sub> = dV","F<sub>A</sub> = d.h"],"a":2,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":2,"topic":"Bài 17 · Lực đẩy Archimedes","q":"1kg nhôm (có trọng lượng riêng 27000N/m³) và 1kg chì (trọng lượng riêng 130000N/m³) được thả vào một bể nước. Lực đẩy tác dụng lên khối nào lớn hơn?","o":["Nhôm","Chì","Bằng nhau","Không đủ dữ liệu kết luận."],"a":0,"e":"Cùng khối lượng 1 kg, nhôm có trọng lượng riêng nhỏ hơn nên thể tích lớn hơn. F<sub>A</sub> = d<sub>nước</sub>·V nên lực đẩy lên nhôm lớn hơn.","h":"F<sub>A</sub> = d<sub>nước</sub>·V. Xét xem khối nào có thể tích lớn hơn khi cùng khối lượng."},{"n":3,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Một vật ở trong nước chịu tác dụng của những lực nào?","o":["Lực đẩy Archimedes","Lực đẩy Archimedes và lực ma sát","Trọng lực","Trọng lực và lực đẩy Archimedes"],"a":3,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":5,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Phát biểu nào sau đây đúng khi nói về lực đẩy Archimedes?","o":["Hướng thẳng đứng lên trên.","Hướng thẳng đứng xuống dưới","Theo mọi hướng","Một hướng khác."],"a":0,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":6,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Nhận định nào sau đây là đúng:","o":["Lực đẩy Archimedes phụ thuộc vào các yếu tố trọng lượng riêng của vật và thể tích của phần chất lỏng bị vật chiếm chỗ.","Lực đẩy Archimedes phụ thuộc vào các yếu tố trọng lượng riêng của chất lỏng và thể tích của vật.","Lực đẩy Archimedes phụ thuộc vào các yếu tố trọng lượng của chất lỏng và thể tích của phần chất lỏng bị vật chiếm chỗ.","Lực đẩy Archimedes phụ thuộc vào các yếu tố trọng lượng riêng của chất lỏng và thể tích của phần chất lỏng bị vật chiếm chỗ."],"a":3,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":7,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Một thỏi nhôm và một thỏi thép có thể tích bằng nhau cùng được nhúng chìm trong nước. Nhận xét nào sau đây là đúng?","o":["Thỏi nào nằm sâu hơn thì lực đẩy Archimedes tác dụng lên thỏi đó lớn hơn.","Thép có trọng lượng riêng lớn hơn nhôm nên thỏi thép chịu tác dụng của lực đẩy Archimedes lớn hơn.","Hai thỏi nhôm và thép đều chịu tác dụng của lực đẩy Archimedes như nhau vì chúng cùng được nhúng trong nước như nhau.","Hai thỏi nhôm và thép đều chịu tác dụng của lực đẩy Archimedes như nhau vì chúng chiếm thể tích trong nước như nhau."],"a":3,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":10,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Trong công thức lực đẩy Archimedes F<sub>A</sub> = d. V. Các đại lượng d, V là gì? Hãy chọn câu đúng","o":["d là trọng lượng riêng của vật, V là thể tích của vật.","d là trọng lượng riêng của chất lỏng, V là thể tích của vật.","d là trọng lượng riêng của chất lỏng, V là thể tích phần chất lỏng bị vật chiếm chỗ.","Một câu trả lời khác."],"a":2,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":11,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Một quả cầu bằng sắt treo vào 1 lực kế ở ngoài không khí lực kế chỉ 1,7N. Nhúng chìm quả cầu vào nước thì lực kế chỉ 1,2N. Lực đẩy Archimedes có độ lớn là:","o":["1,7N","1,2N","2,9N","0,5N"],"a":3,"e":"F<sub>A</sub> = P − F = 1,7 − 1,2 = 0,5 N.","h":"F<sub>A</sub> = P − F (số chỉ lực kế ngoài không khí trừ số chỉ trong nước)."},{"n":13,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Một quả cầu bằng sắt treo vào 1 lực kế ở ngoài không khí lực kế chỉ 2N. Nhúng chìm quả cầu vào nước thì lực kế chỉ 1,6N. Lực đẩy Archimedes có độ lớn là:","o":["1,7N","1,2N","2,9N","0,4N"],"a":3,"e":"F<sub>A</sub> = P − F = 2 − 1,6 = 0,4 N.","h":"F<sub>A</sub> = P − F (số chỉ lực kế ngoài không khí trừ số chỉ trong nước)."},{"n":14,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Ba quả cầu có cùng thể tích, quả cầu 1 làm bằng nhôm, quả cầu 2 làm bằng đồng, quả cầu 3 làm bằng sắt. Nhúng chìm cả 3 quả cầu vào trong nước. So sánh lực đẩy Archimedes tác dụng lên mỗi quả cầu ta thấy.","o":["F<sub>1A</sub> &gt; F<sub>2A</sub> &gt; F<sub>3A</sub>","F<sub>1A</sub> = F<sub>2A</sub> = F<sub>3A</sub>","F<sub>3A</sub> &gt; F<sub>2A</sub> &gt; F<sub>1A</sub>","F<sub>2A</sub> &gt; F<sub>3A</sub> &gt; F<sub>1A</sub>"],"a":1,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":15,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Hai thỏi đồng có thể tích bằng nhau, một thỏi được nhúng vào nước, một thỏi được nhúng vào dầu. Thỏi nào chịu lực đẩy Archimedes lớn hơn? Vì sao?","o":["Thỏi đồng ở trong dầu chịu lực đẩy Archimedes lớn hơn vì trọng lượng riêng của dầu lớn hơn trọng lượng riêng của nước.","Thỏi đồng ở trong nước chịu lực đẩy Archimedes nhỏ hơn vì trọng lượng riêng của nước lớn hơn trọng lượng riêng của dầu.","Thỏi đồng ở trong nước chịu lực đẩy Archimedes lớn hơn vì trọng lượng riêng của nước lớn hơn trọng lượng riêng của dầu.","Lực đẩy Archimedes tác dụng lên hai thỏi như nhau vì cả hai thỏi cùng chiếm trong chất lỏng một thể tích như nhau."],"a":2,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":16,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Hai thỏi chì có thể tích bằng nhau, một thỏi được nhúng vào nước, một thỏi được nhúng vào dầu. Thỏi nào chịu lực đẩy Archimedes nhỏ hơn? Vì sao?","o":["Thỏi chì ở trong dầu chịu lực đẩy Archimedes nhỏ hơn vì trọng lượng riêng của dầu lớn hơn trọng lượng riêng của nước.","Thỏi chì ở trong dầu chịu lực đẩy Archimedes nhỏ hơn vì trọng lượng riêng của nước lớn hơn trọng lượng riêng của dầu.","Thỏi chì ở trong nước chịu lực đẩy Archimedes nhỏ hơn vì trọng lượng riêng của nước lớn hơn trọng lượng riêng của dầu.","Lực đẩy Archimedes tác dụng lên hai thỏi như nhau vì cả hai thỏi cùng chiếm trong chất lỏng một thể tích như nhau."],"a":1,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":18,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Một vật móc vào 1 lực kế, ngoài không khí lực kế chỉ 2,13N. Khi nhúng chìm vật vào trong nước lực kế chỉ 1,83N. Biết trọng lượng riêng của nước là 10000N/m³. Thể tích của vật là:","o":["213cm³","183cm³","30cm³","396cm³"],"a":2,"e":"F<sub>A</sub> = 2,13 − 1,83 = 0,3 N; V = F<sub>A</sub>/d = 0,3 / 10000 = 3·10⁻⁵ m³ = 30 cm³.","h":"Tính F<sub>A</sub> = P − F rồi V = F<sub>A</sub> / d<sub>nước</sub>; đổi m³ ra cm³."},{"n":19,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Trong các câu sau, câu nào đúng?","o":["Lực đẩy Archimedes cùng chiều với trọng lực.","Lực đẩy Archimedes tác dụng theo mọi phương vì chất lỏng gây áp suất theo mọi phương.","Lực đẩy Archimedes có điểm đặt ở vật.","Lực đẩy Archimedes luôn có độ lớn bằng trọng lượng của vật."],"a":2,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":20,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Treo một vật nhỏ vào một lực kế và đặt chúng trong không khí thấy lực kế chỉ F = 12N, nhưng khi nhúng chìm hoàn toàn vật trong nước thì lực kế chỉ F’ = 7N. Cho khối lượng riêng nước là 1000kg/m³. Thể tích của vật và trọng lượng riêng của nó lần lượt là:","o":["V = 5.10⁻⁴m³; d = 24000N/m³","V = 5.10⁻³m³; d = 2400N/m³","V = 5.10⁻⁵m³; d = 24000N/m³","Một cặp giá trị khác."],"a":0,"e":"F<sub>A</sub> = 12 − 7 = 5 N; V = 5 / 10000 = 5·10⁻⁴ m³; d vật = 12 / (5·10⁻⁴) = 24000 N/m³.","h":"Tính F<sub>A</sub> = P − F, suy ra V = F<sub>A</sub> / d<sub>nước</sub>, rồi d vật = P / V."},{"n":21,"topic":"Bài 17 · Lực đẩy Archimedes","q":"1cm³ nhôm (có trọng lượng riêng 27000N/m³) và 1cm³ chì (trọng lượng riêng 130000N/m³) được thả vào một bể nước. Lực đẩy tác dụng lên khối nào lớn hơn?","o":["Nhôm","Chì","Bằng nhau","Không đủ dữ liệu kết luận"],"a":2,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":22,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Móc 1 quả nặng vào lực kế ở ngoài không khí, lực kế chỉ 30N. Nhúng chìm quả nặng đó vào trong nước số chỉ của lực kế thay đổi như thế nào?","o":["Tăng lên","Giảm đi","Không thay đổi","Chỉ số 0."],"a":1,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."},{"n":24,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Một quả cầu bằng đồng được treo vào lực kế ở ngoài không khí thì lực kế chỉ 4,45N. Nhúng chìm quả cầu vào rượu thì lực kế chỉ bao nhiêu? Biết d<sub>rượu</sub> = 8000N/m³, d<sub>dong</sub> = 89000N/m³","o":["4,45N","4,25N","4,15N","4,05N"],"a":3,"e":"V = 4,45 / 89000 = 5·10⁻⁵ m³; F<sub>A</sub> = 8000 × 5·10⁻⁵ = 0,4 N; lực kế chỉ 4,45 − 0,4 = 4,05 N.","h":"Tìm V từ P = d<sub>đồng</sub>·V, tính F<sub>A</sub> = d<sub>rượu</sub>·V, số chỉ lực kế = P − F<sub>A</sub>."},{"n":25,"topic":"Bài 17 · Lực đẩy Archimedes","q":"Khi ôm một tảng đá ở trong nước ta thấy nhẹ hơn khi ôm nó trong không khí. Sở dĩ như vậy là vì:","o":["khối lượng của tảng đá thay đổi","khối lượng của nước thay đổi","lực đẩy của nước","lực đẩy của tảng đá"],"a":2,"e":"","h":"Nhớ lại: F<sub>A</sub> = d·V (V là thể tích phần chất lỏng bị vật chiếm chỗ); lực đẩy hướng thẳng đứng lên trên."}],[{"n":1,"topic":"Bài 18 · Moment lực","q":"Moment lực tác dụng lên vật là đại lượng:","o":["đặc trưng cho tác dụng làm quay của lực.","véctơ.","để xác định độ lớn của lực tác dụng.","luôn có giá trị âm."],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":3,"topic":"Bài 18 · Moment lực","q":"moment của ngẫu lực phụ thuộc vào","o":["khoảng cách giữa giá của hai lực.","điểm đặt của mỗi lực tác dụng.","vị trí trục quay của vật.","trục quay."],"a":0,"e":"Moment của ngẫu lực M = F·d chỉ phụ thuộc độ lớn của lực và khoảng cách giữa hai giá của lực, không phụ thuộc vị trí trục quay.","h":"Viết công thức moment của ngẫu lực, xem trong công thức có những đại lượng nào."},{"n":4,"topic":"Bài 18 · Moment lực","q":"Đơn vị của moment lực là:","o":["m/s.","N·m.","kg.m.","N.kg."],"a":1,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":5,"topic":"Bài 18 · Moment lực","q":"Điền vào chỗ trống: \"Độ lớn của moment lực ... với độ lớn của lực và khoảng cách từ điểm tác dụng của lực đến trục quay.\"","o":["Tỉ lệ thuận.","Tỉ lệ nghịch","Bằng","Không có đáp án đúng"],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":6,"topic":"Bài 18 · Moment lực","q":"Khi lực tác dụng vào vật có giá không song song và không cắt trục quay thì sẽ?","o":["Làm quay vật","Làm vật đứng yên","Không tác dụng lên vật","Vật tịnh tiến"],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":8,"topic":"Bài 18 · Moment lực","q":"Moment lực của một lực đối với trục quay là bao nhiêu nếu độ lớn của lực là 5,5N và cánh tay đòn là 2m","o":["10 N","10 Nm","11 N","11 N·m"],"a":3,"e":"M = F·d = 5,5 × 2 = 11 N·m.","h":"M = F·d. Chú ý đơn vị của moment lực."},{"n":9,"topic":"Bài 18 · Moment lực","q":"Một lực F nằm trong mặt phẳng vuông góc với trục quay và không cắt trục quay. Moment của lực F đối với trục quay là đại lượng đặc trưng cho tác dụng làm quay của lực quanh trục ấy được đo bằng","o":["tích của lực tác dụng với cánh tay đòn.","tích của tốc độ góc và lực tác dụng.","thương của lực tác dụng với cánh tay đòn.","thương của lực tác dụng với tốc độ góc."],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":10,"topic":"Bài 18 · Moment lực","q":"Chọn câu sai.","o":["Với cánh tay đòn không đổi, lực càng lớn thì tác dụng làm quay càng lớn.","Cánh tay đòn càng lớn thì tác dụng làm quay càng bé.","Moment lực tác dụng vào một vật quay quanh một trục cố định làm thay đổi tốc độ góc của vật.","Mọi vật quay quanh một trục đều có mức quán tính."],"a":1,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":11,"topic":"Bài 18 · Moment lực","q":"Một lực có độ lớn 10 N tác dụng lên một vật rắn quay quanh một trục cố định, biết khoảng cách từ giá của lực đến trục quay là 20 cm. moment của lực tác dụng lên vật có giá trị là:","o":["200 N·m.","200 N/m.","2 N·m.","2 N/m."],"a":2,"e":"Đổi 20 cm = 0,2 m; M = F·d = 10 × 0,2 = 2 N·m.","h":"Đổi cm ra m trước rồi dùng M = F·d."},{"n":12,"topic":"Bài 18 · Moment lực","q":"Một vật có trục quay cố định chịu tác dụng của lực F. Tình huống nào sau đây, lực F sẽ gây tác dụng làm quay đối với vật?","o":["Giá của lực F không đi qua trục quay.","Giá của lực F song song với trục quay.","Giá của lực F đi qua trục quay.","Giá của lực F có phương bất kì."],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":13,"topic":"Bài 18 · Moment lực","q":"Điền từ vào chỗ trống sao cho có nội dung phù hợp: “Hợp lực của 2 lực song song cùng chiều là một lực (1) …… với 2 lực và có độ lớn bằng (2) …… các độ lớn của 2 lực thành phần”.","o":["(1) song song, cùng chiều; (2) tổng.","(1) song song, ngược chiều; (2) tổng.","(1) song song, cùng chiều; (2) hiệu.","(1) song song, ngược chiều; (2) hiệu."],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":14,"topic":"Bài 18 · Moment lực","q":"Hai lực của ngẫu lực có độ lớn F = 20 N, khoảng cách giữa hai giá của ngẫu lực là d = 30 cm. Moment của ngẫu lực có độ lớn bằng:","o":["M = 0,6 N·m.","M = 600 N·m.","M = 6 N·m.","M = 60 N·m."],"a":2,"e":"M = F·d = 20 × 0,3 = 6 N·m.","h":"Đổi cm ra m rồi dùng M = F·d."},{"n":15,"topic":"Bài 18 · Moment lực","q":"Công thức tính moment lực đối với một trục quay","o":["M=F.d","M=F/d","M=d/F","M=2F.d"],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":16,"topic":"Bài 18 · Moment lực","q":"Hai lực song song cùng chiều cách nhau một đoạn 0,2 m. Nếu một trong hai lực có độ lớn 13 N và hợp lực của chúng có điểm đặt cách điểm đặt của lực kia một đoạn 0,08 m. Tính độ lớn của hợp lực và lực còn lại.","o":["7,5 N và 20,5 N.","10,5 N và 23,5 N.","19,5 N và 32,5 N.","15 N và 28 N."],"a":2,"e":"Gọi lực còn lại là F₂, hợp lực cách F₂ là 0,08 m nên cách 13 N là 0,12 m. 13 × 0,12 = F₂ × 0,08 nên F₂ = 19,5 N; hợp lực = 13 + 19,5 = 32,5 N.","h":"Hợp lực song song cùng chiều có F₁·d₁ = F₂·d₂ với d₁ + d₂ = 0,2 m. Xác định lực 13 N cách điểm đặt hợp lực bao nhiêu."},{"n":17,"topic":"Bài 18 · Moment lực","q":"Chọn đáp án đúng.","o":["Ngẫu lực là hệ hai lực song song, cùng chiều, bằng nhau về độ lớn tác dụng vào một vật và giá của hai lực cách nhau một khoảng d.","Ngẫu lực là hệ hai lực song song, ngược chiều, bằng nhau về độ lớn tác dụng vào một vật và giá của hai lực cách nhau một khoảng d.","Ngẫu lực là hệ hai lực song song, cùng chiều, tác dụng vào một vật và giá của hai lực cách nhau một khoảng d.","Ngẫu lực là hệ hai lực song song, ngược chiều, tác dụng vào một vật và giá của hai lực cách nhau một khoảng d."],"a":1,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":18,"topic":"Bài 18 · Moment lực","q":"Ở trường hợp nào sau đây, lực có tác dụng làm vật rắn quay quanh trục?","o":["lực có giá nằm trong mặt phẳng vuông góc với trục quay và cắt trục quay.","lực có giá song song với trục quay.","lực có giá cắt trục quay.","lực có giá nằm trong mặt phẳng vuông góc với trục quay và không cắt trục quay."],"a":3,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":19,"topic":"Bài 18 · Moment lực","q":"Điền vào chỗ trống: \"... là đại lượng đặc trưng cho tác dụng làm quay của lực lên một vật quanh một điểm hoặc trục.\"","o":["Moment lực","Trọng lực","Khối lượng riêng","Thể tích"],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":20,"topic":"Bài 18 · Moment lực","q":"Ngẫu lực là hai lực song song,","o":["cùng chiều, có độ lớn bằng nhau và cùng tác dụng vào một vật.","ngược chiều, có độ lớn bằng nhau và cùng tác dụng vào một vật.","cùng chiều, có độ lớn bằng nhau và tác dụng vào hai vật khác nhau.","ngược chiều, có độ lớn bằng nhau và tác dụng vào hai vật khác nhau."],"a":1,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":21,"topic":"Bài 18 · Moment lực","q":"Trong các vật sau vật nào có trọng tâm không nằm trên vật?","o":["Mặt bàn học.","Cái tivi.","Chiếc nhẫn trơn.","Viên gạch."],"a":2,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":22,"topic":"Bài 18 · Moment lực","q":"Điều kiện cân bằng của một vật rắn có trục quay cố định là","o":["hợp lực tác dụng lên vật bằng 0.","moment của trọng lực tác dụng lên vật bằng 0.","tổng moment của các lực làm vật quay theo một chiều phải bằng tổng moment của các lực làm vật quay theo chiều ngược lại.","giá của trọng lực tác dụng lên vật đi qua trục quay."],"a":2,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":23,"topic":"Bài 18 · Moment lực","q":"Tác dụng làm quay càng lớn khi nào?","o":["Giá của lực càng xa, moment lực càng lớn","Giá của lực càng gần, moment lực càng lớn","Giá của lực càng xa, moment lực càng bé","Giá của lực càng gần, moment lực càng bé"],"a":0,"e":"","h":"Nhớ lại: M = F·d; vật cân bằng khi tổng moment theo hai chiều quay bằng nhau."},{"n":25,"topic":"Bài 18 · Moment lực","q":"Một thanh chắn đường AB dài 7,5 m; có khối lượng 25 kg, có trọng tâm G cách đầu A là 1,2 m. Thanh có thể quay quanh một trục O nằm ngang cách đầu A là 1,5 m. Để giữ thanh cân bằng nằm ngang thì phải tác dụng lên đầu B một lực bằng bao nhiêu? Lấy g = 10 m/s2.","o":["125 N.","12,5 N.","26,5 N.","250 N."],"a":1,"e":"P = 250 N, cánh tay đòn OG = 1,5 − 1,2 = 0,3 m; OB = 7,5 − 1,5 = 6 m. Cân bằng: F × 6 = 250 × 0,3 nên F = 12,5 N.","h":"Cân bằng moment quanh O: F·OB = P·OG. Tính OB và OG từ các khoảng cách tới đầu A."}],[{"n":1,"topic":"Bài 19 · Đòn bẩy","q":"Chọn phát biểu sai khi nói về tác dụng của đòn bẩy?","o":["Tác dụng của đòn bẩy là giảm lực kéo hoặc đẩy vật.","Tác dụng của đòn bẩy là tăng lực kéo hoặc đẩy vật.","Đòn bẩy có tác dụng làm thay đổi hướng của lực vào vật.","Dùng đòn bẩy có thể được lợi về lực."],"a":1,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":2,"topic":"Bài 19 · Đòn bẩy","q":"Dụng cụ nào sau đây không phải là ứng dụng của đòn bẩy?","o":["Cái kéo","Cái kìm","Cái cưa","Cái mở nút chai"],"a":2,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":4,"topic":"Bài 19 · Đòn bẩy","q":"Một người tác dụng một lực F = 150 N vào đầu A của đòn bẩy, để bẩy một hòn đá có khối lượng 60kg. Biết OB = 20 cm, chiều dài đòn AB là:","o":["80 cm","120 cm","1m","60 cm."],"a":2,"e":"Cân bằng moment: F·OA = P·OB nên 150·OA = 600 × 0,2, OA = 0,8 m. AB = OA + OB = 1 m.","h":"Cân bằng moment quanh O: F·OA = P·OB với P = 10m; AB = OA + OB."},{"n":5,"topic":"Bài 19 · Đòn bẩy","q":"Trong các dụng cụ sau đây, dụng cụ nào là đòn bẩy?","o":["Cái cầu thang gác","Mái chèo","Thùng đựng nước","Quyển sách nằm trên bàn"],"a":1,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":6,"topic":"Bài 19 · Đòn bẩy","q":"Hai quả cầu đặc có kích thước y như nhau, một quả bằng đồng và một quả bằng sắt được treo vào 2 đầu của đòn bẩy tại 2 điểm A và B. Biết OA = OB. Lúc này đòn bẩy sẽ...","o":["Cân bằng nhau.","Bị lệch về phía quả cầu bằng sắt.","Bị lệch về phía quả cầu bằng đồng.","Chưa thể khẳng định được điều gì."],"a":2,"e":"Cùng thể tích, đồng có khối lượng riêng lớn hơn sắt nên quả đồng nặng hơn, đòn bẩy lệch về phía quả đồng.","h":"So sánh khối lượng riêng của đồng và sắt: cùng thể tích thì quả nào nặng hơn?"},{"n":7,"topic":"Bài 19 · Đòn bẩy","q":"Vật nào sau đây là ứng dụng của đòn bẩy ?","o":["Cầu trượt.","Đẩy xe lên nhà bằng tấm ván.","Bánh xe ở đỉnh cột cờ.","Cây bấm giấy."],"a":3,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":8,"topic":"Bài 19 · Đòn bẩy","q":"Máy cơ đơn giản nào sau đây không cho lợi về lực?","o":["Đòn bẩy.","Mặt phẳng nghiêng.","Ròng rọc cố định","Ròng rọc động"],"a":2,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":9,"topic":"Bài 19 · Đòn bẩy","q":"Quan sát dao cắt giấy ở một cửa hiệu photocopy, ba bạn Bình, Lan, Chi phát biểu:<br>Bình: Chỉ là dao bình thường, không ứng dụng bất kỳ máy cơ đơn giản nào.<br>Lan: Ứng dụng của đòn bẩy loại 1<br>Chi: Ứng dụng của đòn bẩy loại 2.","o":["Chỉ có Bình đúng.","Chỉ có Lan đúng.","Chỉ có Chi đúng.","Cả 3 bạn đều sai."],"a":2,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":10,"topic":"Bài 19 · Đòn bẩy","q":"họn từ thích hợp điền vào chỗ trống: Muốn lực nâng vật……… trọng lượng của vật thì phải làm cho khoảng cách từ điểm tựa tới điểm tác dụng của lực nâng……khoảng cách từ điểm tựa tới điểm tác dụng của trọng lượng vật.","o":["nhỏ hơn, lớn hơn","nhỏ hơn, nhỏ hơn","lớn hơn, lớn hơn","lớn hơn, nhỏ hơn"],"a":0,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":12,"topic":"Bài 19 · Đòn bẩy","q":"Cho đòn bẩy loại 1 có chiều dài OO₁ &lt; OO₂. Hai lực tác dụng vào 2 đầu O₁ và O₂ lần lượt là F₁ và F₂. Để đòn bẩy cân bằng ta phải có:","o":["Lực F₂ có độ lớn lớn hơn lực F₁.","Lực F₂ có độ lớn nhỏ hơn lực F₁.","Hai lực F₁ và F₂ có độ lớn như nhau.","Không thể cân bằng được, vì OO₁ đã nhỏ hơn OO₂."],"a":1,"e":"Cân bằng: F₁·OO₁ = F₂·OO₂. Vì OO₁ < OO₂ nên F₂ < F₁.","h":"Dùng F₁·OO₁ = F₂·OO₂ rồi so sánh các cánh tay đòn."},{"n":15,"topic":"Bài 19 · Đòn bẩy","q":"Một đòn bẩy AB có chiều dài 1 m. Ở 2 đầu người ta treo 2 vật có khối lượng lần lượt m1 = 400g và m2 = 100g. Để đòn bẩy cân bằng, điểm tựa 0 phải cách A một đoạn.... Cho biết đầu A treo vật 400g.","o":["40cm.","25 cm.","20 cm.","30 cm."],"a":2,"e":"m₁·OA = m₂·OB và OA + OB = 100 cm: 400·OA = 100·(100 − OA) nên OA = 20 cm.","h":"m₁·OA = m₂·OB và OA + OB = 100 cm."},{"n":16,"topic":"Bài 19 · Đòn bẩy","q":"Đầu người là đòn bẩy loại mấy?","o":["Loại 1.","Loại 2.","Vừa loại 1, vừa loại 2.","Không phải đòn bẩy."],"a":0,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":19,"topic":"Bài 19 · Đòn bẩy","q":"Nếu đòn bẩy quay quanh điểm tựa O, trọng lượng của vật cần nâng tác dụng vào điểm O₁ của đòn bẩy, lực nâng vật tác dụng vào điểm O₂ của đòn bẩy thì dùng đòn bẩy được lợi về lực trong trường hợp nào dưới đây?","o":["Khoảng cách OO₁ &gt; OO₂","Khoảng cách OO₁ = OO₂","Khoảng cách OO₁ &lt; OO₂","Khoảng cách OO₁ = 2OO₂"],"a":2,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":20,"topic":"Bài 19 · Đòn bẩy","q":"Có bao nhiêu loại đòn bẩy?","o":["1.","2.","3.","4."],"a":1,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":21,"topic":"Bài 19 · Đòn bẩy","q":"Cân nào sau đây không phải là một ứng dụng của đòn bẩy?","o":["Cân Robecvan.","Cân đồng hồ.","Cần đòn.","Cân tạ"],"a":1,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":22,"topic":"Bài 19 · Đòn bẩy","q":"Đòn bẩy là một công cụ có thể thay đổi hướng tác dụng của lực và có thể cung cấp lợi thế về?","o":["Khối lượng.","Trọng lực.","Lực.","Tất cả đáp án"],"a":2,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":23,"topic":"Bài 19 · Đòn bẩy","q":"Điền vào chố trống: \"Trục quay của đòn bẩy luôn đi qua một điểm tựa O, và khoảng cách từ giá của lực tác dụng tới điểm tựa gọi là ...\"","o":["Cánh tay đòn.","Trọng tâm.","Trục quay.","Hướng"],"a":0,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."},{"n":24,"topic":"Bài 19 · Đòn bẩy","q":"Một người gánh một gánh nước. Thùng thứ nhất nặng 20 kg, thùng thứ hai nặng 30 kg. Gọi điểm tiếp xúc giữa vai với đòn gánh là O, điểm treo thùng thứ nhất vào đòn gánh là O₁, điểm treo thùng thứ hai vào đòn gánh là O₂. Hỏi OO₁ và OO₂ có giá trị nào sau đây thì gánh nước cân bằng?","o":["OO₁ = 90 cm, OO₂ = 90 cm.","OO₁ = 90 cm, OO₂ = 60 cm","OO₁ = 60 cm, OO₂ = 90 cm.","OO₁ = 60 cm, OO₂ = 120 cm"],"a":1,"e":"P₁·OO₁ = P₂·OO₂ nên 20·OO₁ = 30·OO₂, OO₁ : OO₂ = 3 : 2, tức 90 cm và 60 cm.","h":"P₁·OO₁ = P₂·OO₂ với P = 10m."},{"n":25,"topic":"Bài 19 · Đòn bẩy","q":"Điều kiện nào sau đây giúp người sử dụng đòn bẩy để nâng vật lên với lực nhỏ hơn trọng lượng của vật?","o":["Khi OO₂ &lt; OO₁ thì F₂ &lt; F₁","Khi OO₂ = OO₁ thì F₂ = F₁","Khi OO₂ &gt; OO₁ thì F₂ &lt; F₁","Khi OO₂ &gt; OO₁ thì F₂ &gt; F₁"],"a":2,"e":"","h":"Nhớ lại: F₁·OO₁ = F₂·OO₂; cánh tay đòn càng dài thì lực cần càng nhỏ."}]];
+const BANK_TITLES=['Khối lượng riêng','Áp suất trên một bề mặt','Áp suất chất lỏng, khí quyển','Lực đẩy Archimedes','Moment lực','Đòn bẩy'];
+
+/* ---------- Cấu hình level ---------- */
+const GROUND=370, W=800, H=450;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function genLayout(seed,diff){
+  const r=rng(seed), nseg=5+(diff>=3?1:0)+(diff>=5?1:0), nb=nseg-1;
+  const per=Array(nb).fill(Math.floor(10/nb)); const extra=10-per.reduce((a,b)=>a+b,0); for(let i=0;i<extra;i++)per[(i*2+1)%nb]++;
+  const grounds=[],plats=[],blocks=[],enemies=[]; let x=0;
+  for(let i=0;i<nseg;i++){
+    const last=i===nseg-1, k=last?0:per[i], off=i===0?330:150;
+    const len=last?780:off+k*320+120+Math.floor(r()*50), a=x, b=x+len;
+    grounds.push([a,b]);
+    for(let j=0;j<k;j++){
+      const bx=a+off+j*320+Math.floor(r()*20), onPlat=r()<0.35+diff*0.08;
+      if(onPlat){const hi=diff>=3&&r()<0.5;plats.push([bx-55,hi?270:290,130]);blocks.push([bx,hi?150:170]);}
+      else blocks.push([bx,240]);
+    }
+    if(len>450){
+      const s=a+(i===0?520:70), e=b-(last?320:50);
+      if(e-s>=140){
+        if(diff>=2&&e-s>700){const m=(s+e)/2;enemies.push([s,m-20],[m+20,e]);}else enemies.push([s,e]);
+      }
+    }
+    x=b+(last?0:100+diff*6+Math.floor(r()*16));
+  }
+  return {grounds,plats,blocks,enemies,levelW:grounds[nseg-1][1],flagX:grounds[nseg-1][1]-220};
+}
+const THEMES=[
+ {tempo:140,transpose:0,sky:['#7cc8ff','#d8f0ff'],hill1:'#a9dcc0',hill2:'#8ccfa8',cloud:'rgba(255,255,255,.92)',floor:{dirt:'#8a5a34',line:'#74492a',top:'#4cae5b',hi:'#6fcf7c'}},
+ {tempo:148,transpose:2,sky:['#6a7fdb','#ffd9b8'],hill1:'#9aa7de',hill2:'#7d8dc9',cloud:'rgba(255,240,235,.9)',floor:{dirt:'#5b4a6e',line:'#4a3b5d',top:'#7a6bb3',hi:'#9a8bd0'}},
+ {tempo:154,transpose:3,sky:['#ffb36b','#fff0c9'],hill1:'#e9c58c',hill2:'#d9ac6c',cloud:'rgba(255,250,235,.9)',floor:{dirt:'#b57a3c',line:'#9a6530',top:'#e0b251',hi:'#f0cd77'}},
+ {tempo:160,transpose:5,sky:['#2fb5c9','#c9f2f2'],hill1:'#7fcfd0',hill2:'#5ab9bd',cloud:'rgba(240,255,255,.92)',floor:{dirt:'#2f6b7a',line:'#255866',top:'#2ea6a0',hi:'#55c9c2'}},
+ {tempo:150,transpose:-2,sky:['#1d2a5a','#5a6fb8'],hill1:'#3d4d8f',hill2:'#2f3d78',cloud:'rgba(200,210,255,.45)',floor:{dirt:'#2b2f4d',line:'#20243d',top:'#4a6fa5',hi:'#6f93c8'}},
+ {tempo:172,transpose:4,sky:['#c9445a','#ffc28a'],hill1:'#b5586e',hill2:'#9c4660',cloud:'rgba(255,225,215,.8)',floor:{dirt:'#5a2a33',line:'#471f27',top:'#d9694a',hi:'#f0916f'}}
+];
+const PTS=[100,100,120,120,150,150];
+const TRACKS={c3:[0,1,2,3],c4:[4,5],all:[0,1,2,3,4,5]};
+const TRACK_NAMES={c3:'Chương III',c4:'Chương IV',all:'Ôn tổng hợp'};
+let curTrack='all';
+function makeTrack(id){
+  curTrack=id;
+  return TRACKS[id].map((bi,k)=>{
+    const lay=genLayout(1000+bi*37,bi), th=THEMES[bi];
+    return Object.assign({id:k+1,name:'Level '+(k+1),sub:BANK_TITLES[bi],bank:bi,diff:bi,qs:[],pts:PTS[bi],
+      signs:k===0?[[150,'Chạy →  Nhảy ↑'],[430,'Đội đầu khối ?']]:[[150,BANK_TITLES[bi]],[430,'Cẩn thận hố sâu']]},lay,th);
+  });
+}
+function pickQs(bi){const a=BANK[bi].slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,10);}
+let LEVELS=makeTrack('all');
+LEVELS.forEach(l=>l.qs=pickQs(l.bank));
+const GRAV=0.55, JUMP=-12.2, RUN=4.2, MAX_HEARTS=5;
+
+/* ---------- DOM ---------- */
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage');
+const heartsEl=$('hearts'), pipsEl=$('pips'), scoreEl=$('score'), progEl=$('prog'), toastEl=$('toast');
+const startScreen=$('startScreen'), endScreen=$('endScreen'), pauseScreen=$('pauseScreen'), modal=$('modal');
+
+/* ---------- Trạng thái ---------- */
+let state='menu'; // menu | play | paused | question-wait | question | transition | end
+let done=[], transTimer=null;
+let L=LEVELS[0], levelIdx=0, solids=[], blocks=[], platDefs=[], clouds=[];
+let tick=0, cam=0, hearts=MAX_HEARTS, score=0, scoreAtStart=0, answered=0, correct=0;
+let results=[], p, enemies, coins, particles, checkpoint, pending=null, toastT=0, flagCool=0, cur=null;
+const keys={left:false,right:false,jump:false,jumpPressed:false};
+
+
+function buildLevel(i){
+  levelIdx=i;L=LEVELS[i];
+  solids=[];
+  L.grounds.forEach(([a,b])=>solids.push({kind:'ground',x:a,y:GROUND,w:b-a,h:220}));
+  L.plats.forEach(([x,y,w])=>solids.push({kind:'plat',x,y,w,h:18}));
+  blocks=L.blocks.map(([x,y],k)=>{const b={kind:'block',x,y,w:40,h:40,q:k,state:'new',bump:0};solids.push(b);return b;});
+  clouds=Array.from({length:26},(_,k)=>({x:k*260+(k*97%120),y:40+(k*53%90),s:.7+((k*37)%10)/14}));
+}
+function genCoins(){
+  const out=[];
+  L.plats.forEach(([x,y,w])=>{for(let k=0;k<3;k++)out.push([x+w/2-30+k*30,y-30]);});
+  for(let k=0;k<L.grounds.length-1;k++){const cx=(L.grounds[k][1]+L.grounds[k+1][0])/2;out.push([cx-30,300],[cx,280],[cx+30,300]);}
+  L.grounds.forEach(([a,b])=>{if(b-a>600){out.push([a+(b-a)*0.3,GROUND-26],[a+(b-a)*0.3+30,GROUND-26]);}});
+  return out;
+}
+function resetLevel(){
+  hearts=MAX_HEARTS; answered=0; correct=0; results=new Array(10).fill(null);
+  blocks.forEach(b=>{b.state='new';b.bump=0;});
+  enemies=L.enemies.map(([a,b],k)=>({x:a+30,y:GROUND-32,w:36,h:32,min:a,max:b,dir:k%2?1:-1,speed:1+(k%3)*0.2+L.diff*0.16,alive:true,squash:0}));
+  coins=genCoins().map(([x,y])=>({x,y,got:false}));
+  particles=[];checkpoint=30;
+  p={x:30,y:GROUND-44,w:28,h:44,vx:0,vy:0,onGround:false,face:1,coyote:0,buffer:0,inv:0,ground:null};
+  cam=0;pending=null;flagCool=0;
+  updateHud();
+}
+function updateHud(){
+  heartsEl.innerHTML=Array.from({length:MAX_HEARTS},(_,i)=>`<span class="heart${i<hearts?'':' lost'}">♥</span>`).join('');
+  pipsEl.innerHTML=results.map(r=>`<span class="pip${r===true?' ok':r===false?' miss':''}"></span>`).join('');
+  scoreEl.textContent='Điểm '+score;
+  progEl.textContent=L.name+' · Khối ? '+answered+'/10';
+}
+function toast(msg,ms=2200){toastEl.textContent=msg;toastEl.classList.add('show');toastT=ms;}
+
+/* ---------- Âm thanh: hiệu ứng ---------- */
+let actx=null, sfxOn=true, musicOn=true, musicGain=null, noiseBuf=null;
+function ctxEnsure(){
+  if(!actx){
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    musicGain=actx.createGain();musicGain.gain.value=0.5;musicGain.connect(actx.destination);
+    noiseBuf=actx.createBuffer(1,actx.sampleRate*0.5,actx.sampleRate);
+    const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(actx.state==='suspended')actx.resume();
+  return actx;
+}
+function sfx(kind){
+  if(kind==='hurt'||kind==='bad'){try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}}
+  if(!sfxOn)return;
+  try{
+    ctxEnsure();
+    const seq={jump:[[420,.09,'square',.05,640]],coin:[[880,.07,'square',.05],[1320,.12,'square',.05]],
+      good:[[523,.1,'triangle',.12],[659,.1,'triangle',.12],[784,.22,'triangle',.12]],
+      bad:[[220,.18,'sawtooth',.08],[165,.3,'sawtooth',.08]],
+      stomp:[[300,.08,'square',.06,120]],hurt:[[200,.25,'sawtooth',.08,90]],
+      win:[[523,.12,'triangle',.12],[659,.12,'triangle',.12],[784,.12,'triangle',.12],[1047,.4,'triangle',.12]],
+      bump:[[160,.06,'square',.06]]}[kind]||[];
+    let t=actx.currentTime;
+    seq.forEach(([f,d,type,v,f2])=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+      g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*0.9;
+    });
+  }catch(e){}
+}
+
+/* ---------- Nhạc nền 8-bit (giai điệu tự soạn) ---------- */
+const NOTE_IDX={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const nn=s=>{const m=/^([A-G]#?)(\d)$/.exec(s);return 12*(+m[2]+1)+NOTE_IDX[m[1]];};
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+const LEAD_SRC=
+ 'G4:2 B4:2 D5:2 B4:2 G5:4 D5:4 | E5:2 G5:2 B5:2 G5:2 E5:4 B4:4 | C5:2 E5:2 G5:2 E5:2 C6:4 G5:4 | A5:2 F#5:2 D5:2 F#5:2 A5:2 R:2 D5:4 |'+
+ 'D5:2 G5:2 B5:4 A5:2 G5:2 B5:4 | B5:2 G5:2 E5:4 G5:2 E5:2 B4:4 | E5:2 G5:2 C6:4 B5:2 G5:2 E5:4 | F#5:4 A5:4 D6:4 G5:4';
+const BASS_ROOTS=['G2','E2','C3','D3','G2','E2','C3','D3'].map(nn);
+const BASS_PAT=[0,12,7,12,0,12,7,12];
+const leadMap={};
+(function(){let step=0;LEAD_SRC.split('|').forEach(bar=>bar.trim().split(/\s+/).forEach(tok=>{
+  const [name,d]=tok.split(':');const dur=+d;
+  if(name!=='R')leadMap[step]={note:nn(name),dur};
+  step+=dur;}));})();
+const music={timer:null,step:0,next:0,tempo:140,transpose:0};
+function tone(type,f,t,dur,vol){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.setValueAtTime(vol,t+dur*0.6);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+0.02);
+}
+function noise(t,dur,vol,hp){
+  const s=actx.createBufferSource(),g=actx.createGain(),f=actx.createBiquadFilter();
+  s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(musicGain);s.start(t);s.stop(t+dur+0.02);
+}
+function kick(t){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';
+  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);
+  g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);
+  o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+0.17);}
+function playStep(step,t){
+  const sd=60/music.tempo/4, tr=music.transpose, s16=step%16;
+  const ld=leadMap[step];
+  if(ld)tone('square',mtof(ld.note+tr),t,ld.dur*sd*0.92,0.06);
+  if(step%2===0){
+    const e=Math.floor(step/2)%8, bar=Math.floor(step/16);
+    tone('triangle',mtof(BASS_ROOTS[bar]+BASS_PAT[e]+tr),t,sd*1.8,0.16);
+  }
+  if(s16===0||s16===8)kick(t);
+  if(s16===4||s16===12)noise(t,0.09,0.09,1500);
+  if(s16%4===2)noise(t,0.04,0.045,6000);
+}
+function musicTick(){
+  if(!actx)return;
+  while(music.next<actx.currentTime+0.2){
+    playStep(music.step,music.next);
+    music.next+=60/music.tempo/4;music.step=(music.step+1)%128;
+  }
+}
+function musicStart(resume){
+  if(!musicOn)return;
+  try{ctxEnsure();musicStop();
+    music.tempo=L.tempo;music.transpose=L.transpose;if(!resume)music.step=0;music.next=actx.currentTime+0.12;
+    musicGain.gain.value=0.5;
+    music.timer=setInterval(musicTick,30);
+  }catch(e){}
+}
+function musicStop(){if(music.timer){clearInterval(music.timer);music.timer=null;}}
+function duck(on){if(musicGain)musicGain.gain.value=on?0.15:0.5;}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(state==='play')pauseGame();else musicStop();}
+  else if(state==='question'||state==='question-wait')musicStart(true);
+});
+$('musicBtn').addEventListener('click',e=>{
+  musicOn=!musicOn;e.currentTarget.setAttribute('aria-pressed',!musicOn);e.currentTarget.blur();
+  if(!musicOn)musicStop();else if(state==='play'||state==='question'||state==='question-wait')musicStart(true);
+});
+$('sfxBtn').addEventListener('click',e=>{sfxOn=!sfxOn;e.currentTarget.setAttribute('aria-pressed',!sfxOn);e.currentTarget.blur();});
+
+/* ---------- Điều khiển ---------- */
+function setKey(k,v){if(k==='jump'&&v&&!keys.jump)keys.jumpPressed=true;keys[k]=v;}
+const keyMap={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'jump',w:'jump',W:'jump',' ':'jump'};
+window.addEventListener('keydown',e=>{
+  if((e.key==='p'||e.key==='P'||e.key==='Escape')&&(state==='play'||state==='paused')){e.preventDefault();togglePause();return;}
+  if(state==='paused')return;
+  if(state==='question'){
+    const idx='1234'.indexOf(e.key), idx2='abcdABCD'.indexOf(e.key);
+    if(!modal.dataset.done){
+      const i=idx>=0?idx:(idx2>=0?idx2%4:-1);
+      if(i>=0){e.preventDefault();answer(i);}
+    }else if(e.key==='Enter'||e.key===' '){e.preventDefault();closeQuestion();}
+    return;
+  }
+  const k=keyMap[e.key];
+  if(k&&state==='play'){e.preventDefault();if(!e.repeat)setKey(k,true);}
+});
+window.addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)setKey(k,false);});
+window.addEventListener('blur',()=>{keys.left=keys.right=keys.jump=false;});
+(function(){
+  const grp=document.querySelector('#pad .grp');
+  const lb=grp.children[0], rb=grp.children[1];
+  const setDir=e=>{
+    const r=grp.getBoundingClientRect();
+    const left=(e.clientX-r.left)<r.width/2;
+    setKey('left',left);setKey('right',!left);
+    lb.classList.toggle('on',left);rb.classList.toggle('on',!left);
+  };
+  const rel=()=>{setKey('left',false);setKey('right',false);lb.classList.remove('on');rb.classList.remove('on');};
+  grp.addEventListener('pointerdown',e=>{e.preventDefault();try{grp.setPointerCapture(e.pointerId);}catch(_){}setDir(e);});
+  grp.addEventListener('pointermove',e=>{if(grp.hasPointerCapture&&grp.hasPointerCapture(e.pointerId))setDir(e);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>grp.addEventListener(t,rel));
+})();
+document.querySelectorAll('#pad .jump').forEach(btn=>{
+  const k=btn.dataset.k;
+  const down=e=>{e.preventDefault();btn.setPointerCapture&&btn.setPointerCapture(e.pointerId);btn.classList.add('on');setKey(k,true);};
+  const up=e=>{e.preventDefault();btn.classList.remove('on');setKey(k,false);};
+  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);
+  btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
+});
+
+/* ---------- Câu hỏi ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function openQuestion(block){
+  const q=L.qs[block.q];
+  const order=shuffle([0,1,2,3]);
+  cur={block,q,order,correctPos:order.indexOf(q.a)};
+  state='question';duck(true);
+  keys.left=keys.right=keys.jump=false;
+  delete modal.dataset.done;
+  modal.innerHTML=`<div class="qcard">
+    <span class="qtag">${L.name} · Câu ${q.n} · ${q.topic}</span>
+    <h2 class="qtext" id="qtext">${q.q}</h2>
+    <div class="opts">${order.map((oi,pos)=>`<button type="button" class="opt" data-pos="${pos}"><span class="k">${'ABCD'[pos]}</span><span>${q.o[oi]}</span></button>`).join('')}</div>
+    <div id="fbBox"></div></div>`;
+  modal.hidden=false;
+  modal.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{answer(+b.dataset.pos);b.blur();}));
+}
+function answer(pos){
+  if(modal.dataset.done)return;
+  modal.dataset.done='1';
+  const ok=pos===cur.correctPos;
+  modal.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===pos)b.classList.add(ok?'right':'wrong');});
+  results[cur.block.q]=ok; answered++;
+  if(ok){correct++;score+=L.pts;sfx('good');}else{hearts--;sfx('bad');}
+  cur.block.state=ok?'right':'wrong';
+  updateHud();
+  $('fbBox').innerHTML=`<div class="fb ${ok?'good':'bad'}"><strong>${ok?'Chính xác! +'+L.pts+' điểm':'Chưa đúng, bạn mất 1 tim.'}</strong>${ok?cur.q.e:'Gợi ý: '+cur.q.h.replace(/^Nhớ lại: /,'')}</div>
+    <div class="row"><button type="button" class="btn" id="contBtn">${hearts<=0?'Xem kết quả':'Tiếp tục'}</button></div>`;
+  $('contBtn').addEventListener('click',e=>{closeQuestion();e.currentTarget.blur();});
+}
+function closeQuestion(){
+  if(!modal.dataset.done)return;
+  modal.hidden=true;delete modal.dataset.done;duck(false);
+  const b=cur.block, ok=b.state==='right';
+  particles.push({x:b.x+20,y:b.y-6,vy:-1.2,life:50,text:ok?'+'+L.pts:'✗',color:ok?'#2b8a3e':'#c92a2a'});
+  state='play';cur=null;
+  if(hearts<=0)endGame(false);
+}
+
+/* ---------- Vòng đời ---------- */
+const starsFor=(c,t)=>{const r=c/t;return r>=0.9?3:r>=0.7?2:r>=0.4?1:0;};
+const starsHtml=n=>`<div class="stars" aria-label="${n} sao">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(3-n)}</span></div>`;
+
+function startLevel(i,carry){
+  clearInterval(transTimer);transTimer=null;
+  startScreen.hidden=true;endScreen.hidden=true;pauseScreen.hidden=true;$('confirmScreen').hidden=true;confirmCb=null;modal.hidden=true;
+  LEVELS[i].qs=pickQs(LEVELS[i].bank);
+  buildLevel(i);
+  score=carry?score:0;scoreAtStart=score;
+  if(done.length>i)done.length=i;
+  resetLevel();state='play';sfx('coin');musicStart();
+  toast(L.name+' · '+L.sub,1800);
+}
+function pauseGame(){
+  if(state!=='play')return;
+  state='paused';keys.left=keys.right=keys.jump=false;
+  musicStop();pauseScreen.hidden=false;
+}
+function resumeGame(){
+  if(state!=='paused')return;
+  pauseScreen.hidden=true;$('confirmScreen').hidden=true;confirmCb=null;state='play';musicStart(true);
+}
+let confirmCb=null;
+function askConfirm(title,text,yes){
+  if(state==='play')pauseGame();
+  if(state!=='paused')return;
+  pauseScreen.hidden=true;
+  $('cfTitle').textContent=title;$('cfText').textContent=text;
+  confirmCb=yes;$('confirmScreen').hidden=false;
+}
+$('cfYes').addEventListener('click',e=>{e.currentTarget.blur();$('confirmScreen').hidden=true;const cb=confirmCb;confirmCb=null;if(cb)cb();});
+$('cfNo').addEventListener('click',e=>{e.currentTarget.blur();$('confirmScreen').hidden=true;confirmCb=null;pauseScreen.hidden=false;});
+function togglePause(){state==='paused'?resumeGame():pauseGame();}
+function restartLevel(){
+  if(state!=='play'&&state!=='paused')return;
+  startLevel(0,false);
+}
+function goMenu(){
+  clearInterval(transTimer);transTimer=null;
+  musicStop();pauseScreen.hidden=true;$('confirmScreen').hidden=true;confirmCb=null;endScreen.hidden=true;modal.hidden=true;
+  state='menu';done=[];score=0;
+  buildLevel(0);resetLevel();startScreen.hidden=false;
+}
+document.querySelectorAll('.trk').forEach(b=>b.addEventListener('click',e=>{LEVELS=makeTrack(b.dataset.track);LEVELS.forEach(l=>l.qs=pickQs(l.bank));startLevel(0,false);e.currentTarget.blur();}));
+$('pauseBtn').addEventListener('click',e=>{togglePause();e.currentTarget.blur();});
+$('restartBtn').addEventListener('click',e=>{askConfirm('Chơi lại từ Level 1?','Điểm và tiến độ hiện tại sẽ mất.',restartLevel);e.currentTarget.blur();});
+$('toMenuBtn').addEventListener('click',e=>{askConfirm('Về menu?','Tiến độ hiện tại sẽ mất.',goMenu);e.currentTarget.blur();});
+$('resumeBtn').addEventListener('click',e=>{resumeGame();e.currentTarget.blur();});
+$('pRestartBtn').addEventListener('click',e=>{restartLevel();e.currentTarget.blur();});
+$('pMenuBtn').addEventListener('click',e=>{goMenu();e.currentTarget.blur();});
+let ctrlKey='';
+function syncCtrl(){
+  const inGame=state==='play'||state==='paused';
+  const k=state;if(k===ctrlKey)return;ctrlKey=k;
+  $('pauseBtn').disabled=!inGame;$('restartBtn').disabled=!inGame;$('toMenuBtn').disabled=!inGame;
+  const playing=state==='play'||state==='question-wait';
+  game.classList.toggle('playing',playing);
+  if(!playing){keys.left=keys.right=keys.jump=false;document.querySelectorAll('#pad .on').forEach(b=>b.classList.remove('on'));}
+  const ps=state==='paused';$('icPause').hidden=ps;$('icPlay').hidden=!ps;$('txPause').textContent=ps?'Tiếp tục':'Tạm dừng';
+}
+
+function liveStats(){
+  return {correct,name:L.name,res:results.slice()};
+}
+function reviewItem(q,res){
+  const cls=res===true?'ok':res===false?'bad':'skip';
+  const lab=res===true?'Đúng':res===false?'Sai':res===null?'Chưa mở':'';
+  return `<li class="ri"><div class="rh">${lab?`<span class="badge ${cls}">${lab}</span>`:''}Câu ${q.n} · ${q.topic}</div><div class="rq">${q.q}</div>${res===true?`<div class="ra">Đáp án: <b>${q.o[q.a]}</b></div>${q.e?`<div class="re muted">${q.e}</div>`:""}`:`<div class="re muted">Gợi ý: ${q.h.replace(/^Nhớ lại: /,"")}</div>`}</li>`;
+}
+function reviewHtml(){
+  let out='';
+  LEVELS.forEach((lv,i)=>{
+    const st=done[i];if(!st)return;
+    const items=lv.qs.map((q,k)=>st.res[k]===null?'':reviewItem(q,st.res[k])).join('');
+    if(items)out+=`<li class="lvh">${lv.name} · ${lv.sub}</li>${items}`;
+  });
+  return out||'<li class="lvh">Bạn chưa mở khối ? nào.</li>';
+}
+function endGame(win){
+  musicStop();
+  if(win){sfx('win');score+=hearts*50;}
+  done[levelIdx]=liveStats();
+  if(win&&levelIdx<LEVELS.length-1)return showTransition();
+  state='end';
+  let corr=0,cnt=0,lines=[];
+  done.forEach(st=>{if(!st)return;corr+=st.correct;cnt+=10;lines.push(`${st.name}: <b>${st.correct}/10</b>`);});
+  let best=score;
+  try{const prev=+localStorage.getItem('khtn8_best_'+curTrack)||0;best=Math.max(prev,score);localStorage.setItem('khtn8_best_'+curTrack,String(best));}catch(e){}
+  const stars=starsFor(corr,cnt);
+  const title=win?'Phá đảo rồi!':'Hết tim, thử lại nhé';
+  endScreen.innerHTML=`<div class="card">
+    <div class="endhead"><h2>${title}</h2>${starsHtml(stars)}</div>
+    <p class="sum">${lines.join(' · ')} · Điểm <b>${score}</b> · Cao nhất <b>${best}</b></p>
+    <form id="bvForm" class="row"><input id="bvTen" maxlength="20" required placeholder="Tên gọi" aria-label="Tên gọi" style="font:inherit;padding:8px;width:9em"><input id="bvLop" maxlength="6" required placeholder="Lớp" aria-label="Lớp" style="font:inherit;padding:8px;width:5em"><button class="btn" type="submit">🏆 Ghi bảng vàng</button></form>
+    <p class="muted lbl" style="margin:6px 0 0">Các câu bạn đã trả lời:</p>
+    <ul class="review">${reviewHtml()}</ul>
+    <div class="row"><button class="btn" id="againBtn" type="button">${win?'Chơi lại từ Level 1':'Chơi lại '+L.name}</button><button class="btn alt" id="menuBtn" type="button">Về menu</button></div></div>`;
+  endScreen.hidden=false;
+  endScreen.scrollTop=0;
+  const bvForm=$('bvForm'), bvScore=score;
+  // không để phím gõ tên bị trò chơi bắt mất
+  ['keydown','keyup'].forEach(t=>bvForm.addEventListener(t,e=>e.stopPropagation()));
+  bvForm.addEventListener('submit',e=>{e.preventDefault();window.BangVang&&BangVang.gui('mario',$('bvTen').value,$('bvLop').value,bvScore);bvForm.textContent='Đã ghi danh bảng vàng 🏆';});
+  $('againBtn').addEventListener('click',e=>{e.currentTarget.blur();if(win)startLevel(0,false);else{score=scoreAtStart;startLevel(levelIdx,true);}});
+  $('menuBtn').addEventListener('click',e=>{e.currentTarget.blur();goMenu();});
+}
+function showTransition(){
+  state='transition';
+  const st=done[levelIdx], next=LEVELS[levelIdx+1];
+  let n=4;
+  endScreen.innerHTML=`<div class="card">
+    <h2>${L.name} hoàn thành!</h2>
+    ${starsHtml(starsFor(st.correct,10))}
+    <p>Đúng <b>${st.correct}/10</b> câu · Điểm <b>${score}</b></p>
+    <p class="muted" id="cd">${next.name} bắt đầu sau ${n} giây…</p>
+    <div class="row"><button class="btn" id="goBtn" type="button">Chơi tiếp<small>${next.name} · ${next.sub}</small></button></div></div>`;
+  endScreen.hidden=false;
+  const go=()=>{clearInterval(transTimer);transTimer=null;startLevel(levelIdx+1,true);};
+  $('goBtn').addEventListener('click',e=>{e.currentTarget.blur();go();});
+  transTimer=setInterval(()=>{n--;if(n<=0)go();else{const c=$('cd');if(c)c.textContent=next.name+' bắt đầu sau '+n+' giây…';}},1000);
+}
+
+/* ---------- Vật lí ---------- */
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+function hurt(dir){
+  if(p.inv>0)return;
+  hearts--;p.inv=100;p.vy=-7;p.vx=-dir*5;sfx('hurt');updateHud();
+  if(hearts<=0)endGame(false);
+}
+function respawn(){p.x=checkpoint;p.y=GROUND-120;p.vx=0;p.vy=0;p.inv=120;}
+
+function update(){
+  tick++;
+  const dirIn=(keys.right?1:0)-(keys.left?1:0);
+  if(dirIn){p.vx+=dirIn*0.55;p.face=dirIn;}else{p.vx*=0.78;if(Math.abs(p.vx)<0.1)p.vx=0;}
+  p.vx=Math.max(-RUN,Math.min(RUN,p.vx));
+  if(p.onGround)p.coyote=7;else if(p.coyote>0)p.coyote--;
+  if(keys.jumpPressed){p.buffer=7;keys.jumpPressed=false;}else if(p.buffer>0)p.buffer--;
+  if(p.buffer>0&&p.coyote>0){p.vy=JUMP;p.coyote=0;p.buffer=0;p.onGround=false;sfx('jump');}
+  if(!keys.jump&&p.vy<-4)p.vy=-4;
+  p.vy=Math.min(p.vy+GRAV,14);
+
+  const prevBottom=p.y+p.h;
+  p.x+=p.vx;
+  for(const s of solids){
+    if(s.kind==='plat')continue;
+    if(hit(p,s)){if(p.vx>0)p.x=s.x-p.w;else if(p.vx<0)p.x=s.x+s.w;p.vx=0;}
+  }
+  p.x=Math.max(0,Math.min(L.levelW-p.w,p.x));
+  p.y+=p.vy;p.onGround=false;let bumped=null;
+  for(const s of solids){
+    if(!hit(p,s))continue;
+    if(s.kind==='plat'){
+      if(p.vy>0&&prevBottom<=s.y+1){p.y=s.y-p.h;p.vy=0;p.onGround=true;p.ground=s;}
+      continue;
+    }
+    if(p.vy>0){p.y=s.y-p.h;p.vy=0;p.onGround=true;p.ground=s;}
+    else if(p.vy<0){p.y=s.y+s.h;p.vy=0;if(s.kind==='block')bumped=s;}
+  }
+  if(p.onGround&&p.ground&&p.ground.kind==='ground')checkpoint=p.ground.x+30;
+  if(bumped){bumped.bump=8;if(bumped.state==='new'){bumped.state='open';pending=bumped;}else sfx('bump');}
+
+  if(p.inv>0)p.inv--;
+  if(p.y>560){
+    hearts--;sfx('hurt');updateHud();
+    if(hearts<=0)return endGame(false);
+    respawn();toast('Rơi xuống hố! Quay lại đầu đoạn sàn này.');
+  }
+  for(const e of enemies){
+    if(!e.alive){if(e.squash>0)e.squash--;continue;}
+    e.x+=e.dir*e.speed;
+    if(e.x<e.min)e.dir=1;if(e.x+e.w>e.max)e.dir=-1;
+    if(hit(p,e)){
+      if(p.vy>0&&prevBottom<=e.y+14){e.alive=false;e.squash=25;p.vy=-8;score+=50;sfx('stomp');
+        particles.push({x:e.x+10,y:e.y-4,vy:-1,life:40,text:'+50',color:'#c2410c'});updateHud();}
+      else hurt(Math.sign(e.x-p.x)||1);
+    }
+  }
+  for(const c of coins){
+    if(!c.got&&Math.abs(c.x-(p.x+p.w/2))<18&&Math.abs(c.y-(p.y+p.h/2))<26){c.got=true;score+=10;sfx('coin');updateHud();}
+  }
+  if(flagCool>0)flagCool--;
+  if(p.x+p.w>L.flagX&&flagCool===0){
+    if(answered>=10){endGame(true);return;}
+    flagCool=120;toast('Còn '+(10-answered)+' khối ? chưa mở. Quay lại nhé!');
+  }
+  for(const b of blocks)if(b.bump>0)b.bump--;
+  for(const q of particles){q.y+=q.vy;q.life--;}
+  particles=particles.filter(q=>q.life>0);
+  cam+=(Math.max(0,Math.min(L.levelW-W,p.x-300))-cam)*0.15;
+
+  if(pending){const b=pending;pending=null;sfx('bump');state='question-wait';setTimeout(()=>{if(state==='question-wait')openQuestion(b);},140);}
+}
+
+/* ---------- Vẽ ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+function drawCloud(x,y,s){ctx.fillStyle=L.cloud;ctx.beginPath();
+  ctx.arc(x,y,16*s,0,7);ctx.arc(x+18*s,y-8*s,20*s,0,7);ctx.arc(x+40*s,y,16*s,0,7);ctx.arc(x+20*s,y+6*s,18*s,0,7);ctx.fill();}
+
+function render(){
+  const sc=cv.width/W;
+  ctx.setTransform(sc,0,0,sc,0,0);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const cx=Math.round(cam);
+  ctx.fillStyle=L.hill1;ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=20){const wx=x+cx*0.3;ctx.lineTo(x,GROUND-50-Math.sin(wx/170)*34-Math.sin(wx/61)*8);}
+  ctx.lineTo(W,H);ctx.fill();
+  ctx.fillStyle=L.hill2;ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=20){const wx=x+cx*0.55;ctx.lineTo(x,GROUND-14-Math.sin(wx/110+2)*22);}
+  ctx.lineTo(W,H);ctx.fill();
+  clouds.forEach(c=>{const x=((c.x-cx*0.45)%(L.levelW*0.6+400))-60;if(x>-120&&x<W+60)drawCloud(x,c.y,c.s);});
+
+  ctx.save();ctx.translate(-cx,0);
+  ctx.font='800 15px "Nunito",system-ui,sans-serif';ctx.textAlign='center';
+  L.signs.forEach(([x,t])=>signBoard(x,t));
+  const F=L.floor;
+  L.grounds.forEach(([a,b])=>{
+    if(b<cx-10||a>cx+W+10)return;
+    ctx.fillStyle=F.dirt;ctx.fillRect(a,GROUND,b-a,H-GROUND+10);
+    ctx.fillStyle=F.line;for(let x=a;x<b;x+=40){ctx.fillRect(x,GROUND+10,2,H);}
+    ctx.fillRect(a,GROUND+48,b-a,2);
+    ctx.fillStyle=F.top;ctx.fillRect(a,GROUND,b-a,12);
+    ctx.fillStyle=F.hi;ctx.fillRect(a,GROUND,b-a,4);
+  });
+  L.plats.forEach(([x,y,w])=>{
+    if(x+w<cx||x>cx+W)return;
+    ctx.fillStyle='#5c6b8a';rr(x,y,w,18,5);ctx.fill();
+    ctx.fillStyle='#8da0c8';ctx.fillRect(x+3,y+2,w-6,4);
+  });
+  coins.forEach(c=>{if(c.got||c.x<cx-20||c.x>cx+W+20)return;
+    const w=Math.abs(Math.cos((tick+c.x)/14))*7+2;
+    ctx.fillStyle='#f7b500';ctx.beginPath();ctx.ellipse(c.x,c.y+Math.sin((tick+c.x)/20)*2,w,8,0,0,7);ctx.fill();
+    ctx.strokeStyle='#b57d00';ctx.lineWidth=1.5;ctx.stroke();});
+  blocks.forEach(b=>{
+    if(b.x<cx-50||b.x>cx+W+50)return;
+    const off=b.bump>0?-Math.sin(b.bump/8*Math.PI)*8:0, y=b.y+off;
+    let fill='#ffb703',edge='#c2410c',glyph='?';
+    if(b.state==='right'){fill='#74c69d';edge='#2b8a3e';glyph='✓';}
+    else if(b.state==='wrong'){fill='#ff9aa2';edge='#c92a2a';glyph='✗';}
+    else if(b.state==='open'){fill='#ffd166';}
+    else{ctx.fillStyle='rgba(255,183,3,'+(0.25+0.15*Math.sin(tick/12+b.x))+')';rr(b.x-5,y-5,50,50,10);ctx.fill();}
+    ctx.fillStyle=fill;rr(b.x,y,40,40,6);ctx.fill();
+    ctx.strokeStyle=edge;ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='800 26px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(120,50,0,.6)';ctx.lineWidth=3;ctx.strokeText(glyph,b.x+20,y+30);ctx.fillText(glyph,b.x+20,y+30);
+  });
+  enemies.forEach(e=>{
+    if(e.x<cx-60||e.x>cx+W+60)return;
+    if(!e.alive){if(e.squash>0){ctx.fillStyle='#8c5a3c';ctx.fillRect(e.x,e.y+e.h-8,e.w,8);}return;}
+    const bob=Math.sin(tick/6+e.x)*1.5;
+    ctx.fillStyle='#9c5b36';ctx.beginPath();ctx.ellipse(e.x+18,e.y+18+bob,19,15,0,0,7);ctx.fill();
+    ctx.fillStyle='#7a4526';
+    for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/4;ctx.beginPath();ctx.moveTo(e.x+18+Math.cos(a)*14,e.y+16+bob+Math.sin(a)*11);
+      ctx.lineTo(e.x+18+Math.cos(a)*22,e.y+16+bob+Math.sin(a)*18);ctx.lineTo(e.x+18+Math.cos(a+.4)*14,e.y+16+bob+Math.sin(a+.4)*11);ctx.fill();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x+12,e.y+16+bob,5,0,7);ctx.arc(e.x+25,e.y+16+bob,5,0,7);ctx.fill();
+    ctx.fillStyle='#14213d';ctx.beginPath();ctx.arc(e.x+13+e.dir*1.5,e.y+17+bob,2.3,0,7);ctx.arc(e.x+26+e.dir*1.5,e.y+17+bob,2.3,0,7);ctx.fill();
+    ctx.strokeStyle='#14213d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x+6,e.y+9+bob);ctx.lineTo(e.x+15,e.y+13+bob);ctx.moveTo(e.x+31,e.y+9+bob);ctx.lineTo(e.x+22,e.y+13+bob);ctx.stroke();
+    ctx.fillStyle='#ffe8d1';ctx.font='800 10px "Nunito",system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Fc',e.x+18,e.y+29+bob);
+  });
+  drawFlag();
+  drawPlayer();
+  particles.forEach(q=>{ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;ctx.font='800 20px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeText(q.text,q.x,q.y);ctx.fillText(q.text,q.x,q.y);ctx.globalAlpha=1;});
+  ctx.restore();
+}
+function signBoard(x,text){
+  ctx.fillStyle='#8a5a34';ctx.fillRect(x-3,GROUND-30,6,30);
+  const w=ctx.measureText(text).width+24;
+  ctx.fillStyle='#fff7e6';rr(x-w/2,GROUND-66,w,36,8);ctx.fill();
+  ctx.strokeStyle='#8a5a34';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#14213d';ctx.textAlign='center';ctx.fillText(text,x,GROUND-42);
+}
+function drawFlag(){
+  const x=L.flagX, open=answered>=10;
+  ctx.fillStyle='#4a5568';ctx.fillRect(x,GROUND-230,8,230);
+  ctx.fillStyle='#f7b500';ctx.beginPath();ctx.arc(x+4,GROUND-232,8,0,7);ctx.fill();
+  ctx.fillStyle=open?'#2b8a3e':'#868e96';
+  const wave=Math.sin(tick/10)*4;
+  ctx.beginPath();ctx.moveTo(x+8,GROUND-224);ctx.lineTo(x+78,GROUND-204+wave);ctx.lineTo(x+8,GROUND-176);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='800 14px "Nunito",system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText(open?'ĐÍCH':'KHÓA',x+36,GROUND-200+wave/2);
+  ctx.fillStyle='#14213d';
+  ctx.fillText(open?'Chạm cờ để về đích':'Còn '+(10-answered)+' khối ?',x+30,GROUND-244);
+}
+function drawPlayer(){
+  if(p.inv>0&&Math.floor(tick/4)%2===0)return;
+  ctx.save();ctx.translate(p.x+p.w/2,p.y);ctx.scale(p.face,1);
+  const run=p.onGround&&Math.abs(p.vx)>0.5, sw=run?Math.sin(tick*0.45)*5:0, air=!p.onGround;
+  ctx.fillStyle='#2b3a67';
+  ctx.fillRect(-9+(air?-2:sw),32,8,12);ctx.fillRect(1+(air?3:-sw),32,8,12);
+  ctx.fillStyle='#e8590c';ctx.fillRect(-10+(air?-2:sw),41,10,4);ctx.fillRect(0+(air?3:-sw),41,10,4);
+  ctx.fillStyle='#ffffff';rr(-13,16,26,20,5);ctx.fill();ctx.strokeStyle='#14213d';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#e8590c';ctx.fillRect(-2,18,4,12);
+  ctx.fillStyle='#ffffff';ctx.fillRect(6,19,6,10+(air?-6:0));ctx.strokeRect(6,19,6,10+(air?-6:0));
+  ctx.fillStyle='#f2c9a0';ctx.beginPath();ctx.arc(0,10,11,0,7);ctx.fill();ctx.strokeStyle='#14213d';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#3b2f2f';ctx.beginPath();ctx.arc(0,8,11,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#bfe9ff';rr(-2,5,14,8,4);ctx.fill();ctx.strokeStyle='#14213d';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle='#14213d';ctx.beginPath();ctx.arc(7,9,1.8,0,7);ctx.fill();
+  ctx.strokeStyle='#e8590c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-11,9);ctx.lineTo(-2,9);ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- Kích thước & vòng lặp ---------- */
+function resize(){
+  const r=stage.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(320,Math.round(r.width*dpr));cv.height=Math.round(cv.width*H/W);
+}
+window.addEventListener('resize',resize);resize();
+buildLevel(0);resetLevel();
+
+/* ---------- Toàn màn hình & bố cục ngang ---------- */
+const game=$('game');
+let pseudoFs=false, wantFs=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const mqCompact=window.matchMedia('(orientation:landscape) and (max-height:520px)');
+function applyLayout(){
+  const fs=!!fsEl()||pseudoFs;
+  game.classList.toggle('fs',fs);
+  game.classList.toggle('compact',mqCompact.matches);
+  document.body.classList.toggle('immersive',fs||mqCompact.matches);
+  $('icExp').hidden=fs;$('icShr').hidden=!fs;
+  $('txFs').textContent=fs?'Thu nhỏ':'Toàn màn hình';
+  $('fsBtn').title=fs?'Thoát toàn màn hình':'Toàn màn hình';
+  resize();
+}
+function enterFs(){
+  wantFs=true;
+  const rq=game.requestFullscreen||game.webkitRequestFullscreen;
+  const fallback=()=>{if(wantFs&&!fsEl()){pseudoFs=true;applyLayout();}};
+  if(!rq){fallback();return;}
+  try{
+    const r=rq.call(game);
+    if(r&&r.then){r.then(()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(fallback);}
+    else setTimeout(fallback,500);
+  }catch(e){fallback();}
+}
+function exitFs(){
+  wantFs=false;pseudoFs=false;
+  try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  applyLayout();
+}
+$('fsBtn').addEventListener('click',e=>{(fsEl()||pseudoFs)?exitFs():enterFs();e.currentTarget.blur();});
+document.addEventListener('fullscreenchange',applyLayout);
+document.addEventListener('webkitfullscreenchange',applyLayout);
+if(mqCompact.addEventListener)mqCompact.addEventListener('change',applyLayout);else if(mqCompact.addListener)mqCompact.addListener(applyLayout);
+window.addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
+if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(stage);
+applyLayout();
+game.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.pad,.ctrl,canvas'))e.preventDefault();});
+
+let last=performance.now(),acc=0;
+function frame(t){
+  requestAnimationFrame(frame);
+  acc+=Math.min(100,t-last);last=t;syncCtrl();
+  while(acc>=16.667){
+    if(state==='play'||state==='question-wait')update();
+    if(toastT>0){toastT-=16.667;if(toastT<=0)toastEl.classList.remove('show');}
+    acc-=16.667;
+  }
+  render();
+}
+requestAnimationFrame(frame);
+window.__g={get keys(){return keys;},applyLayout,enterFs,exitFs,get fs(){return game.className;},pauseGame,resumeGame,restartLevel,goMenu,get done(){return done;},get state(){return state;},get p(){return p;},get blocks(){return blocks;},get L(){return L;},answer,startLevel,openQuestion,closeQuestion,
+  get answered(){return answered;},get hearts(){return hearts;},get score(){return score;},music,get leadMap(){return leadMap;}};
+})();
+</script>
