@@ -241,6 +241,8 @@ canvas,.pad,.ctrl{touch-action:none;-webkit-touch-callout:none;user-select:none;
   <p class="kbd">Di chuyển <kbd>←</kbd> <kbd>→</kbd> hoặc <kbd>A</kbd> <kbd>D</kbd> · Nhảy <kbd>Space</kbd> hoặc <kbd>↑</kbd> · Trả lời bằng chuột hoặc phím <kbd>1</kbd>–<kbd>4</kbd></p>
 </div>
 
+<script src="../../config.js"></script>
+<script src="../../bangvang.js"></script>
 <script>
 (() => {
 'use strict';
@@ -626,11 +628,16 @@ function endGame(win){
   endScreen.innerHTML=`<div class="card">
     <div class="endhead"><h2>${title}</h2>${starsHtml(stars)}</div>
     <p class="sum">${lines.join(' · ')} · Điểm <b>${score}</b> · Cao nhất <b>${best}</b></p>
+    <form id="bvForm" class="row"><input id="bvTen" maxlength="20" required placeholder="Tên gọi" aria-label="Tên gọi" style="font:inherit;padding:8px;width:9em"><input id="bvLop" maxlength="6" required placeholder="Lớp" aria-label="Lớp" style="font:inherit;padding:8px;width:5em"><button class="btn" type="submit">🏆 Ghi bảng vàng</button></form>
     <p class="muted lbl" style="margin:6px 0 0">Các câu bạn đã trả lời:</p>
     <ul class="review">${reviewHtml()}</ul>
     <div class="row"><button class="btn" id="againBtn" type="button">${win?'Chơi lại từ Level 1':'Chơi lại '+L.name}</button><button class="btn alt" id="menuBtn" type="button">Về menu</button></div></div>`;
   endScreen.hidden=false;
   endScreen.scrollTop=0;
+  const bvForm=$('bvForm'), bvScore=score;
+  // không để phím gõ tên bị trò chơi bắt mất
+  ['keydown','keyup'].forEach(t=>bvForm.addEventListener(t,e=>e.stopPropagation()));
+  bvForm.addEventListener('submit',e=>{e.preventDefault();window.BangVang&&BangVang.gui('mario',$('bvTen').value,$('bvLop').value,bvScore);bvForm.textContent='Đã ghi danh bảng vàng 🏆';});
   $('againBtn').addEventListener('click',e=>{e.currentTarget.blur();if(win)startLevel(0,false);else{score=scoreAtStart;startLevel(levelIdx,true);}});
   $('menuBtn').addEventListener('click',e=>{e.currentTarget.blur();goMenu();});
 }

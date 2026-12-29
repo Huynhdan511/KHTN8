@@ -390,6 +390,8 @@ textarea{width:100%;min-height:150px;box-sizing:border-box;border-radius:10px;bo
   </section>
 </div>
 
+<script src="../../config.js"></script>
+<script src="../../bangvang.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1096,7 +1098,7 @@ function closeReg(){ showOnly(['scEnd'],false); focusFirst('scEnd'); }
 function doReg(){
   if(G.registered) return; const lop=$('#clsIn').value.trim().replace(/\s+/g,' '), m=$('#regMsg');
   if(!lop){ m.textContent='Hãy nhập tên lớp, ví dụ 8A1.'; m.className='msg err'; return; }
-  store.set('vlr-class',lop); const rank=addEntry(lop); G.registered=true;
+  store.set('vlr-class',lop); const rank=addEntry(lop); G.registered=true; window.BangVang&&BangVang.gui('tayđua','',lop,G.score);
   m.textContent=`Đã ghi danh lớp ${lop}: ${G.score} điểm, hạng ${rank} trên bảng vàng.`; m.className='msg ok'; $('#regAfter').hidden=false; $('#regBtn').disabled=true; $('#eReg').textContent='Đã ghi danh'; $('#eReg').disabled=true;
 }
 let clearT=0;

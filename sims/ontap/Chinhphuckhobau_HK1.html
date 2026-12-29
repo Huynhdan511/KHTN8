@@ -658,6 +658,8 @@ body{background:#071d36}
   <div id="toast"></div>
 </div>
 
+<script src="../../config.js"></script>
+<script src="../../bangvang.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1337,6 +1339,7 @@ function showFinal(){
     if(!name){toast('Hãy nhập họ tên để ghi danh nhé!');$('#leader-name').focus();return;}
     const entry={name:name.slice(0,40),klass:klass.slice(0,20),pts:t.pts,stars:t.stars,correct:t.correct,at:Date.now()};
     const board=readBoard();board.push(entry);board.sort((a,b)=>b.pts-a.pts||b.stars-a.stars||b.correct-a.correct||a.at-b.at);
+    window.BangVang&&BangVang.gui('khobau',name,klass,t.pts);
     if(writeBoard(board)){$('#leader-status').textContent='Đã ghi danh thành công!';$('#leader-name').value='';toast('Đã lưu kết quả vào bảng vàng trên thiết bị này 🏆');}
   };
   $('#f-again').onclick=async()=>{const ok=await confirmBox('Chơi lại từ đầu? Toàn bộ điểm và sao hiện tại sẽ bị xóa.','Chơi lại','Hủy');if(ok){restartAll();}};
