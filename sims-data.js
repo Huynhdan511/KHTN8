@@ -80,6 +80,14 @@ window.KHTN = {
       type: "tro-choi",
       file: "sims/ontap/vat-li-racer-game.html",
       mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
+    },
+     {
+      id: "Mario",
+      chuong: "ontap",
+      ten: "Mario KHTN 8",
+      type: "tro-choi",
+      file: "sims/ontap/Mario-KHTN-8.html",
+      mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
     }
   ]
 };
