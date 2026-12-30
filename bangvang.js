@@ -12,6 +12,8 @@
   function local(){ try{ var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
   // Trang công khai: chỉ giữ 2 từ cuối của họ tên
   function tenGoi(s){ return String(s || '').trim().split(/\s+/).slice(-2).join(' ').slice(0,20); }
+  // Riêng trò đua xe hiện đầy đủ họ tên
+  function hoTen(s){ return String(s || '').trim().replace(/\s+/g,' ').slice(0,40); }
   // Mỗi người chỉ giữ điểm cao nhất ở mỗi trò
   function top(rows, game){
     var best = {};
@@ -25,7 +27,7 @@
   }
   window.BangVang = {
     gui: function(game, ten, lop, diem){
-      var r = { game:game, ten:tenGoi(ten), lop:String(lop || '').trim().toUpperCase().slice(0,6), diem:Math.round(diem) || 0 };
+      var r = { game:game, ten:(game === 'tayđua' ? hoTen : tenGoi)(ten), lop:String(lop || '').trim().toUpperCase().slice(0,6), diem:Math.round(diem) || 0 };
       if (!r.ten && !r.lop) return;
       try{ var a = local(); a.push(r); localStorage.setItem(KEY, JSON.stringify(a.slice(-200))); }catch(e){}
       if (URL_) fetch(URL_, { method:'POST', mode:'no-cors', keepalive:true,
@@ -45,7 +47,7 @@
     '.bv ol{list-style:none;margin:0;padding:4px 10px 8px}'+
     '.bv li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;font-weight:700}'+
     '.bv li:last-child{border:0}'+
-    '.bv .h{width:22px;text-align:center}.bv .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '.bv .h{width:22px;text-align:center}.bv .n{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}'+
     '.bv .n small{display:block;color:var(--muted);font-size:12px}'+
     '.bv p{margin:0;padding:12px;font-size:13px;color:var(--muted)}'+
     '.bv-note{grid-column:1/-1;margin:0;text-align:center;font-size:12px;color:var(--muted)}'+
