@@ -364,7 +364,7 @@ textarea{width:100%;min-height:150px;box-sizing:border-box;border-radius:10px;bo
   <section class="sheet" id="scBoard" hidden>
     <header><button class="back" data-back>‹ Quay lại</button><h2>Bảng vàng</h2></header>
     <div class="body">
-      <p class="lead" id="boardLead">Điểm cao nhất của các lớp, lưu trên trình duyệt của máy này.</p>
+      <p class="lead" id="boardLead">Điểm cao nhất của người chơi, lưu trên trình duyệt của máy này.</p>
       <div id="boardList"></div>
       <div class="row"><button class="btn" id="bCopy">Sao chép bảng</button><button class="btn" id="bClear">Xóa bảng vàng</button></div>
       <div class="msg" id="bMsg" role="status"></div>
@@ -373,8 +373,8 @@ textarea{width:100%;min-height:150px;box-sizing:border-box;border-radius:10px;bo
   <section class="sheet small" id="scReg" hidden>
     <header><button class="back" data-back>‹ Quay lại</button><h2>Ghi danh bảng vàng</h2></header>
     <div class="body">
-      <p class="lead">Nhập tên lớp để ghi <b id="regScore">0</b> điểm lên bảng vàng.</p>
-      <div class="row"><input class="inp" id="clsIn" type="text" maxlength="12" placeholder="Ví dụ: 8A1" autocomplete="off" aria-label="Lớp"><button class="btn gold" id="regBtn">Ghi danh</button></div>
+      <p class="lead">Nhập họ tên và lớp để ghi <b id="regScore">0</b> điểm lên bảng vàng.</p>
+      <div class="row" style="flex-wrap:wrap"><input class="inp" id="nameIn" style="flex-basis:100%" type="text" maxlength="40" placeholder="Họ và tên" autocomplete="off" aria-label="Họ và tên"><input class="inp" id="clsIn" type="text" maxlength="6" placeholder="Lớp, ví dụ: 8A1" autocomplete="off" aria-label="Lớp"><button class="btn gold" id="regBtn">Ghi danh</button></div>
       <div class="msg" id="regMsg" role="status"></div>
       <div class="row" id="regAfter" hidden><button class="btn" id="regView">Xem bảng vàng</button></div>
     </div>
@@ -1080,31 +1080,31 @@ function openLucky(){
 /* ================= Bảng vàng (lưu trong trình duyệt của máy) ================= */
 const BOARD_KEY='vlr-board';
 const getBoard=()=>{ const b=store.get(BOARD_KEY,[]); return Array.isArray(b)?b:[]; };
-function addEntry(lop){
+function addEntry(ten,lop){
   const b=getBoard(), id=Date.now()+Math.random(), ok=G.res.filter(r=>r.ok).length;
-  b.push({id,lop:lop.slice(0,12),score:G.score,ok,total:G.qs.length,prize:G.prize||'',date:new Date().toISOString().slice(0,10)});
+  b.push({id,ten,lop,score:G.score,ok,total:G.qs.length,prize:G.prize||'',date:new Date().toISOString().slice(0,10)});
   b.sort((x,y)=>y.score-x.score||x.id-y.id); store.set(BOARD_KEY,b.slice(0,50)); return b.findIndex(x=>x.id===id)+1;
 }
 const fmtDate=d=>{ const p=String(d||'').split('-'); return p.length===3?`${p[2]}/${p[1]}`:''; };
 function renderBoard(){
   const b=getBoard().slice(0,20);
-  $('#boardList').innerHTML=b.length?`<table class="gt"><thead><tr><th>Hạng</th><th>Lớp</th><th>Điểm</th><th>Ngày</th></tr></thead><tbody>${b.map((e,i)=>`<tr class="${i<3?'r'+(i+1):''}"><td><span class="medal">${i+1}</span></td><td>${esc(e.lop)}</td><td class="sc">${e.score}</td><td class="dt">${fmtDate(e.date)}</td></tr>`).join('')}</tbody></table>`
-    :'<div class="empty">Chưa có lớp nào ghi danh. Hoàn thành một lượt chơi rồi chọn "Ghi danh bảng vàng" ở màn hình kết thúc.</div>';
+  $('#boardList').innerHTML=b.length?`<table class="gt"><thead><tr><th>Hạng</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Ngày</th></tr></thead><tbody>${b.map((e,i)=>`<tr class="${i<3?'r'+(i+1):''}"><td><span class="medal">${i+1}</span></td><td>${esc(e.ten||'')}</td><td>${esc(e.lop)}</td><td class="sc">${e.score}</td><td class="dt">${fmtDate(e.date)}</td></tr>`).join('')}</tbody></table>`
+    :'<div class="empty">Chưa có ai ghi danh. Hoàn thành một lượt chơi rồi chọn "Ghi danh bảng vàng" ở màn hình kết thúc.</div>';
 }
 function openBoard(from){ G.boardFrom=from; if(from==='menu') G.mode='board'; renderBoard(); $('#bMsg').textContent=''; showOnly(from==='end'?['scEnd','scBoard']:['scBoard'],false); focusFirst('scBoard'); }
 function closeBoard(){ if(G.boardFrom==='end'){ showOnly(['scEnd'],false); focusFirst('scEnd'); } else goMenu(); }
-function openReg(){ if(G.registered||G.mode!=='end') return; $('#regScore').textContent=G.score; $('#clsIn').value=store.get('vlr-class',''); const m=$('#regMsg'); m.textContent=''; m.className='msg'; $('#regAfter').hidden=true; $('#regBtn').disabled=false; showOnly(['scEnd','scReg'],false); setTimeout(()=>$('#clsIn').focus(),60); }
+function openReg(){ if(G.registered||G.mode!=='end') return; $('#regScore').textContent=G.score; $('#nameIn').value=''; $('#clsIn').value=store.get('vlr-class',''); const m=$('#regMsg'); m.textContent=''; m.className='msg'; $('#regAfter').hidden=true; $('#regBtn').disabled=false; showOnly(['scEnd','scReg'],false); setTimeout(()=>$('#nameIn').focus(),60); }
 function closeReg(){ showOnly(['scEnd'],false); focusFirst('scEnd'); }
 function doReg(){
-  if(G.registered) return; const lop=$('#clsIn').value.trim().replace(/\s+/g,' '), m=$('#regMsg');
-  if(!lop){ m.textContent='Hãy nhập tên lớp, ví dụ 8A1.'; m.className='msg err'; return; }
-  store.set('vlr-class',lop); const rank=addEntry(lop); G.registered=true; window.BangVang&&BangVang.gui('tayđua','',lop,G.score);
-  m.textContent=`Đã ghi danh lớp ${lop}: ${G.score} điểm, hạng ${rank} trên bảng vàng.`; m.className='msg ok'; $('#regAfter').hidden=false; $('#regBtn').disabled=true; $('#eReg').textContent='Đã ghi danh'; $('#eReg').disabled=true;
+  if(G.registered) return; const ten=$('#nameIn').value.trim().replace(/\s+/g,' '), lop=$('#clsIn').value.trim().toUpperCase(), m=$('#regMsg');
+  if(!ten||!lop){ m.textContent='Hãy nhập đủ họ tên và lớp, ví dụ 8A1.'; m.className='msg err'; return; }
+  store.set('vlr-class',lop); const rank=addEntry(ten,lop); G.registered=true; window.BangVang&&BangVang.gui('tayđua',ten,lop,G.score);
+  m.textContent=`Đã ghi danh ${ten} (${lop}): ${G.score} điểm, hạng ${rank} trên bảng vàng.`; m.className='msg ok'; $('#regAfter').hidden=false; $('#regBtn').disabled=true; $('#eReg').textContent='Đã ghi danh'; $('#eReg').disabled=true;
 }
 let clearT=0;
 function clearBoard(){ const b=$('#bClear'); if(!clearT){ b.textContent='Bấm lại để xóa hết'; clearT=setTimeout(()=>{ clearT=0; b.textContent='Xóa bảng vàng'; },3500); return; }
   clearTimeout(clearT); clearT=0; b.textContent='Xóa bảng vàng'; store.set(BOARD_KEY,[]); renderBoard(); $('#bMsg').textContent='Đã xóa bảng vàng.'; }
-function copyBoard(){ const b=getBoard(); const txt='Hạng\tLớp\tĐiểm\n'+b.map((e,i)=>`${i+1}\t${e.lop}\t${e.score}`).join('\n'); const m=$('#bMsg');
+function copyBoard(){ const b=getBoard(); const txt='Hạng\tHọ tên\tLớp\tĐiểm\n'+b.map((e,i)=>`${i+1}\t${e.ten||''}\t${e.lop}\t${e.score}`).join('\n'); const m=$('#bMsg');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{ m.textContent='Đã sao chép bảng vàng.'; }).catch(()=>{ m.textContent='Không sao chép tự động được trên trình duyệt này.'; }); }
 
 /* ================= Điều khiển ================= */
@@ -1161,7 +1161,8 @@ clickSet('#eAgain',startGame);
 clickSet('#eHome',goMenu);
 clickSet('#eReview',()=>{ openInfo('review'); $('#scInfo').hidden=false; focusFirst('scInfo'); });
 clickSet('#mBoard',()=>openBoard('menu'));
-clickSet('#eLucky',openLucky); clickSet('#eReg',openReg); clickSet('#regBtn',doReg); clickSet('#regView',()=>{ closeReg(); openBoard('end'); });
+clickSet('#eLucky',openLucky); clickSet('#eReg',openReg); clickSet('#regBtn',doReg); $('#nameIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#clsIn').focus(); } });
+clickSet('#regView',()=>{ closeReg(); openBoard('end'); });
 clickSet('#bCopy',copyBoard); clickSet('#bClear',clearBoard);
 $('#clsIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doReg(); } });
 $('#wSpin').addEventListener('click',()=>{ sfx.click(); spinWheel(); }); $('#wOk').addEventListener('click',closeWheel);
