@@ -320,23 +320,6 @@ textarea{width:100%;min-height:150px;box-sizing:border-box;border-radius:10px;bo
         <div class="body">
           <p class="lead" id="bankLead"></p>
           <div class="chips" id="chips"></div>
-          <div class="row">
-            <button class="btn" id="bList">Xem danh sách câu hỏi</button>
-            <button class="btn" id="bImport">Nhập bộ câu hỏi riêng</button>
-          </div>
-          <div id="importBox" hidden>
-            <p class="lead">Dán nội dung JSON hoặc chọn tệp .json. Mỗi câu gồm: <code>t</code> (chủ đề), <code>q</code> (câu hỏi), <code>a</code> (4 đáp án), <code>k</code> (đáp án đúng: 0=A, 1=B, 2=C, 3=D), <code>lv</code> (mức khó: 1 dễ, 2 vừa, 3 khó, không bắt buộc), <code>e</code> (giải thích, không bắt buộc).</p>
-            <textarea id="jsonTa" spellcheck="false" aria-label="Nội dung JSON bộ câu hỏi"></textarea>
-            <div class="row">
-              <button class="btn gold" id="jUse">Dùng bộ này</button>
-              <label class="btn" style="display:inline-flex;align-items:center" for="jFile">Chọn tệp .json</label>
-              <input type="file" id="jFile" accept=".json,application/json" hidden>
-              <button class="btn" id="jCopy">Sao chép bộ hiện tại</button>
-              <button class="btn" id="jReset">Khôi phục bộ mặc định</button>
-            </div>
-            <div class="msg" id="jMsg" role="status"></div>
-          </div>
-          <ul class="qlist" id="qlist" hidden></ul>
         </div>
       </section>
 
@@ -492,7 +475,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ================= Trạng thái ================= */
 const settings = Object.assign({sound:true,music:true,time:30,count:10,obst:'few',gifts:'few'}, store.get('vlr-settings',{}));
 let bank = DEFAULT_BANK;
-(function loadCustom(){ const c=store.get('vlr-bank',null); if(Array.isArray(c)&&c.length){ try{ bank=parseBank(JSON.stringify(c)); }catch(e){} } })();
+try{ localStorage.removeItem('vlr-bank'); }catch(e){} // xoá bộ câu hỏi riêng đã nạp trước đây
 let selTopics = store.get('vlr-topics',null);
 const topicsOf = () => [...new Set(bank.map(x=>x.t))];
 const activeTopics = () => { const all=topicsOf(); const s=Array.isArray(selTopics)?selTopics.filter(t=>all.includes(t)):[]; return s.length?s:all; };
@@ -671,7 +654,7 @@ function drawGate(d){
   const by=yOfT(t), half=HWB*t, laneW=half*0.5, Gh=300*t;
   for(let i=0;i<4;i++){
     const gx=CX+LANES[i]*half; const sel=(G.mode==='ask'&&G.lane===i&&G.intro>=INTRO);
-    const isCorr=(G.mode==='dash'||G.mode==='drive')&&G.correct===i; const isWrong=(G.mode==='dash'||G.mode==='drive')&&G.chosen===i&&G.chosen!==G.correct;
+    const isCorr=(G.mode==='dash'||G.mode==='drive')&&G.correct===i&&G.chosen===i; const isWrong=(G.mode==='dash'||G.mode==='drive')&&G.chosen===i&&G.chosen!==G.correct;
     // vệt sáng trên đường
     const ga=sel?.5+.15*Math.sin(G.time*8):(isCorr?.55:(isWrong?.5:.16));
     c.fillStyle=isCorr?'rgba(56,255,138,'+ga+')':isWrong?'rgba(255,77,94,'+ga+')':LCOL[i]+Math.round(ga*255).toString(16).padStart(2,'0');
@@ -832,8 +815,8 @@ function renderQuestion(qq){
 function showResult(kind,qq){
   const b=$('#qbox'); b.classList.remove('res-ok','res-bad'); b.classList.add(kind==='ok'?'res-ok':'res-bad');
   $('#qtxt').textContent=kind==='ok'?'Chính xác! +100':(kind==='time'?'Hết giờ!':'Chưa đúng!');
-  $('#qsub').textContent=(kind==='ok'?'Đáp án ':'Đáp án đúng: ')+LL[qq.k]+' • '+qq.a[qq.k];
-  $('#qexp').textContent=qq.e; fitBanner();
+  $('#qsub').textContent=kind==='ok'?'Đáp án '+LL[qq.k]+' • '+qq.a[qq.k]:'Em hãy xem lại bài và thử lại ở lượt sau.';
+  $('#qexp').textContent=kind==='ok'?qq.e:''; fitBanner();
 }
 function setHint(mode){
   const k=$('#keys');
@@ -861,35 +844,12 @@ function renderSettings(){
 
 /* --- Bộ câu hỏi --- */
 function renderBank(){
-  const act=activeTopics(); const tps=topicsOf(); const custom=bank!==DEFAULT_BANK;
-  $('#bankLead').textContent=`${custom?'Đang dùng bộ câu hỏi riêng. ':''}Chọn chủ đề cho lượt chơi. Mỗi lượt lấy ngẫu nhiên các câu từ chủ đề đã chọn, sắp từ dễ đến khó (hiện có ${bank.filter(x=>act.includes(x.t)).length} câu).`;
+  const act=activeTopics(); const tps=topicsOf();
+  $('#bankLead').textContent=`Chọn chủ đề cho lượt chơi. Mỗi lượt lấy ngẫu nhiên các câu từ chủ đề đã chọn, sắp từ dễ đến khó (hiện có ${bank.filter(x=>act.includes(x.t)).length} câu).`;
   $('#chips').innerHTML=tps.map((t,i)=>{ const [a,b]=t.includes(' · ')?t.split(' · '):[t,'']; const n=bank.filter(x=>x.t===t).length;
     return `<button class="chip" data-t="${i}" aria-pressed="${act.includes(t)}"><span class="tick">✓</span><span>${b?`<b>${esc(a)}</b>${esc(b)}`:`<b>${esc(a)}</b>`}</span><span class="n">${n} câu</span></button>`; }).join('');
-  $('#chips').querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{ const t=tps[+btn.dataset.t]; let cur=activeTopics(); cur=cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]; if(!cur.length) return; selTopics=cur; store.set('vlr-topics',cur); sfx.click(); renderBank(); if(!$('#qlist').hidden) renderList(); });
+  $('#chips').querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{ const t=tps[+btn.dataset.t]; let cur=activeTopics(); cur=cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]; if(!cur.length) return; selTopics=cur; store.set('vlr-topics',cur); sfx.click(); renderBank(); });
 }
-function renderList(){
-  const act=activeTopics(); $('#qlist').innerHTML=bank.filter(x=>act.includes(x.t)).map((x,i)=>`<li><div class="tp">${esc(x.t)} · ${LV[x.lv||2]}</div><div class="qq">${i+1}. ${esc(x.q)}</div><ol>${x.a.map((a,j)=>`<li class="${j===x.k?'ok':''}">${LL[j]}. ${esc(a)}${j===x.k?' ✓':''}</li>`).join('')}</ol>${x.e?`<div class="ex">${esc(x.e)}</div>`:''}</li>`).join('');
-}
-function parseBank(txt){
-  let data=JSON.parse(txt); if(data&&!Array.isArray(data)&&Array.isArray(data.questions)) data=data.questions;
-  if(!Array.isArray(data)) throw new Error('Nội dung cần là một danh sách các câu hỏi.');
-  const out=data.map((it,i)=>{ const n=i+1;
-    if(!it||typeof it.q!=='string'||!it.q.trim()) throw new Error(`Câu ${n}: thiếu nội dung câu hỏi (q).`);
-    if(!Array.isArray(it.a)||it.a.length!==4||it.a.some(x=>typeof x!=='string'||!x.trim())) throw new Error(`Câu ${n}: cần đúng 4 đáp án (a).`);
-    if(!Number.isInteger(it.k)||it.k<0||it.k>3) throw new Error(`Câu ${n}: k phải là số từ 0 đến 3 (0=A, 1=B, 2=C, 3=D).`);
-    return {t:String(it.t||'Chủ đề riêng'),lv:clamp(Number.isInteger(it.lv)?it.lv:2,1,3),q:it.q.trim(),a:it.a.map(s=>s.trim()),k:it.k,e:String(it.e||'')}; });
-  if(!out.length) throw new Error('Danh sách đang trống.'); return out;
-}
-function jmsg(t,cls){ const m=$('#jMsg'); m.textContent=t; m.className='msg '+(cls||''); }
-function useJson(txt){ try{ bank=parseBank(txt); store.set('vlr-bank',bank); selTopics=null; store.set('vlr-topics',null); jmsg(`Đã nạp ${bank.length} câu hỏi.`,'ok'); renderBank(); if(!$('#qlist').hidden) renderList(); }catch(e){ jmsg(e instanceof SyntaxError?'Nội dung không phải JSON hợp lệ.':e.message,'err'); } }
-$('#bList').onclick=()=>{ const l=$('#qlist'); l.hidden=!l.hidden; $('#bList').textContent=l.hidden?'Xem danh sách câu hỏi':'Ẩn danh sách câu hỏi'; if(!l.hidden) renderList(); };
-$('#bImport').onclick=()=>{ const b=$('#importBox'); b.hidden=!b.hidden; if(!b.hidden&&!$('#jsonTa').value) $('#jsonTa').placeholder='[\n  {"t":"Chương III","q":"Câu hỏi?","a":["Đáp án A","Đáp án B","Đáp án C","Đáp án D"],"k":1,"e":"Giải thích ngắn"}\n]'; };
-$('#jUse').onclick=()=>useJson($('#jsonTa').value);
-$('#jFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('#jsonTa').value=r.result; useJson(r.result); }; r.readAsText(f); e.target.value=''; };
-$('#jCopy').onclick=()=>{ const txt=JSON.stringify(bank,null,1); $('#jsonTa').value=txt; const ta=$('#jsonTa'); ta.select();
-  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>jmsg('Đã sao chép bộ câu hỏi hiện tại.','ok')).catch(()=>jmsg('Không sao chép tự động được. Nội dung đã được chọn sẵn, hãy nhấn Ctrl+C.','')); };
-$('#jReset').onclick=()=>{ bank=DEFAULT_BANK; store.set('vlr-bank',null); selTopics=null; store.set('vlr-topics',null); jmsg('Đã khôi phục bộ câu hỏi mặc định.','ok'); renderBank(); if(!$('#qlist').hidden) renderList(); };
-
 /* --- Thông tin giữa trận / xem lại --- */
 function openInfo(kind){
   const body=$('#infoBody');
@@ -898,7 +858,7 @@ function openInfo(kind){
     body.innerHTML=`<p class="lead">Chủ đề: ${esc(activeTopics().join(' · '))}</p><p class="lead">Đã trả lời ${G.res.length}/${n} câu · Điểm ${G.score} · Còn ${G.hearts} lượt</p><div class="prog">${G.qs.map((_,i)=>{ const r=G.res[i]; return `<i class="${r?(r.ok?'ok':'bad'):''}">${i+1}</i>`; }).join('')}</div><p class="lead">Đáp án của các câu chưa chơi được giữ kín.</p>`;
   } else {
     $('#infoTitle').textContent='Câu cần ôn lại'; const wrong=G.res.filter(r=>!r.ok);
-    body.innerHTML=wrong.length?`<ul class="qlist">${wrong.map(r=>`<li><div class="qq">${esc(r.q.q)}</div><ol>${r.q.a.map((a,j)=>`<li class="${j===r.q.k?'ok':''}">${LL[j]}. ${esc(a)}${j===r.q.k?' ✓':''}</li>`).join('')}</ol><div class="ex">${esc(r.q.e)}</div></li>`).join('')}</ul>`:'<p class="lead">Không có câu nào sai. Rất tốt!</p>';
+    body.innerHTML=wrong.length?`<p class="lead">Ôn lại kiến thức của các câu dưới đây rồi chơi lại nhé.</p><ul class="qlist">${wrong.map(r=>`<li><div class="qq">${esc(r.q.q)}</div></li>`).join('')}</ul>`:'<p class="lead">Không có câu nào sai. Rất tốt!</p>';
   }
 }
 
